@@ -1,5 +1,5 @@
 /**
- * Zod Response Schemas — Saathi AI Layer
+ * Zod Response Schemas — Sarthi AI Layer
  * Strict validation for all Gemini responses. Invalid = fallback.
  */
 

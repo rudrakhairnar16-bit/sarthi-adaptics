@@ -1,6 +1,6 @@
-const { chromium } = require('playwright');
-const fs = require('fs');
-const path = require('path');
+import { chromium } from 'playwright';
+import fs from 'fs';
+import path from 'path';
 
 const OUTPUT_DIR = path.join(__dirname, 'demo-output');
 const FINAL_VIDEO_PATH = path.join(OUTPUT_DIR, 'saathi-demo.mp4');

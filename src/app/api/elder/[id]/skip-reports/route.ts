@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRepository } from '@/lib/db';
-import { getClientIP } from '@/lib/security';
+import { getRequestSession, verifyElderAccess } from '@/lib/auth/guard';
 
 export async function GET(
   request: NextRequest,
@@ -13,6 +13,16 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+
+    const session = await getRequestSession();
+    const hasAccess = await verifyElderAccess(session, id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        { error: 'forbidden', message: 'Access denied' },
+        { status: 403 }
+      );
+    }
+
     const repo = await getRepository();
 
     // Verify elder exists

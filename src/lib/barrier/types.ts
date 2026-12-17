@@ -1,5 +1,5 @@
 /**
- * Barrier Engine Types — Saathi
+ * Barrier Engine Types — Sarthi
  * Pure types for the "Kyun Chhoda?" (Why Skipped?) engine
  */
 

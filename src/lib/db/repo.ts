@@ -1,5 +1,5 @@
 /**
- * Repository Interface — Saathi
+ * Repository Interface — Sarthi
  * Pure abstraction over data storage. Implementations: in-memory (default) or Supabase.
  */
 
@@ -19,12 +19,16 @@ import type {
   DoseStatus,
   PlanStatus,
   AlertLevel,
+  Resolution,
+  ResolutionAction,
+  ResolutionStatus,
 } from '@/types';
 
 export interface Repository {
   // ---- People ----
   getPerson(id: string): Promise<Person | null>;
   getPeopleByElder(elderId: string): Promise<Person[]>;
+  getElderByCaregiver(caregiverId: string): Promise<Person | null>;
   createPerson(person: Person): Promise<Person>;
 
   // ---- Medicines ----
@@ -61,8 +65,15 @@ export interface Repository {
 
   // ---- Alerts ----
   createAlert(alert: Alert): Promise<Alert>;
+  getAlertById(id: string): Promise<Alert | null>;
   getAlertsByElder(elderId: string, unresolvedOnly?: boolean): Promise<Alert[]>;
   resolveAlert(id: string): Promise<Alert | null>;
+  updateAlert(id: string, updates: Partial<Alert>): Promise<Alert | null>;
+
+  // ---- Resolutions ----
+  createResolution(resolution: Resolution): Promise<Resolution>;
+  getResolutionsByAlert(alertId: string): Promise<Resolution[]>;
+  getResolutionsByElder(elderId: string): Promise<Resolution[]>;
 
   // ---- Overlaps ----
   findOverlaps(medicines: Medicine[]): Promise<Overlap[]>;

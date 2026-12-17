@@ -1,11 +1,12 @@
-# Saathi — Elderly Medication Companion
+# Sarthi — Elderly Medication Companion
 
-> **Reminders solve forgetting. Saathi solves all the reasons elders miss medicines.**
+> **Reminders solve forgetting. Sarthi solves all the reasons elders miss medicines.**
 
 🎬 **Demo Video:** https://drive.google.com/file/d/1exPcMNaulomFE8BIwu4sv5H4Uy0kO_EZ/view?usp=sharing  
+🎨 **Video Style:** Colored-Pencil Science Illustration (lemo-opuscar) — see `TREATMENT.md`  
 📝 **LinkedIn Post:** https://lnkd.in/p/dkGv-4a9
 
-Saathi is an elderly-care medication companion for the **Catalyst Solo AI Hackathon** that goes beyond simple alarms by:
+Sarthi is an elderly-care medication companion for the **Catalyst Solo AI Hackathon** that goes beyond simple alarms by:
 - 🧠 **Kyun Chhoda?** — Understanding *why* a dose was missed (7 barrier categories) and taking cause-specific action
 - 🩺 **Doctor Ki Baat** — Converting doctor visits into simple notes, draft medicines, and overlap warnings
 - 🕌 **Vrat-Roza-Tyohar Planner** — Planning medicines around fasting days (Ekadashi, Navratri, Roza, Paryushan, Karva Chauth)
@@ -209,4 +210,4 @@ MIT — See [LICENSE](LICENSE) for details.
 
 ---
 
-**Not a medical device.** Saathi never diagnoses, prescribes, or changes doses. Always consult your doctor.
+**Not a medical device.** Sarthi never diagnoses, prescribes, or changes doses. Always consult your doctor.

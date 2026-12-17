@@ -1,5 +1,5 @@
 /**
- * AI Layer Barrel Export — Saathi
+ * AI Layer Barrel Export — Sarthi
  */
 
 export * from './schemas';

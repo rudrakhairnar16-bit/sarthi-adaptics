@@ -1,40 +1,48 @@
 import type { Metadata, Viewport } from 'next';
-import { Atkinson_Hyperlegible, JetBrains_Mono } from 'next/font/google';
+import { Instrument_Sans, Newsreader, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+import ToastWrapper from '@/components/ui/ToastWrapper';
 
-const atkinson = Atkinson_Hyperlegible({
+const instrument = Instrument_Sans({
   subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-atkinson',
+  weight: ['400', '500', '600'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-display',
   display: 'swap',
 });
 
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jetbrains',
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Saathi — Elderly Medication Companion',
-  description: 'Saathi helps elders manage medications by understanding why doses are missed, converting doctor notes, and planning for fasting days.',
+  title: 'Sarthi — Elderly Medication Companion',
+  description: 'Sarthi helps elders manage medications by understanding why doses are missed, converting doctor notes, and planning for fasting days.',
   keywords: ['elderly care', 'medication adherence', 'health', 'accessibility', 'caregiver'],
-  authors: [{ name: 'Saathi Team' }],
-  creator: 'Saathi',
-  publisher: 'Saathi',
+  authors: [{ name: 'Sarthi Team' }],
+  creator: 'Sarthi',
+  publisher: 'Sarthi',
   robots: 'index, follow',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://saathi.app',
-    title: 'Saathi — Elderly Medication Companion',
+    url: 'https://sarthi.app',
+    title: 'Sarthi — Elderly Medication Companion',
     description: 'Understanding why elders miss doses, not just that they did.',
-    siteName: 'Saathi',
+    siteName: 'Sarthi',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Saathi — Elderly Medication Companion',
+    title: 'Sarthi — Elderly Medication Companion',
     description: 'Understanding why elders miss doses, not just that they did.',
   },
   verification: {
@@ -61,7 +69,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${atkinson.variable} ${jetbrains.variable} h-full antialiased text-base`}
+      className={`${instrument.variable} ${newsreader.variable} ${jetbrains.variable} h-full antialiased text-base`}
       suppressHydrationWarning
     >
       <head>
@@ -77,7 +85,7 @@ export default function RootLayout({
         {/* Live region for screen reader announcements */}
         <div id="live-region" className="live-region" aria-live="polite" aria-atomic="true" />
 
-        {children}
+        <ToastWrapper>{children}</ToastWrapper>
       </body>
     </html>
   );

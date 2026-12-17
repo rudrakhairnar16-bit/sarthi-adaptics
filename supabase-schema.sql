@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS skip_reports (
   confidence NUMERIC(3,2) NOT NULL CHECK (confidence >= 0 AND confidence <= 1),
   red_flag BOOLEAN NOT NULL DEFAULT FALSE,
   action JSONB NOT NULL,
-  source TEXT NOT NULL CHECK (source IN ('gemini', 'fallback')),
+  source TEXT NOT NULL CHECK (source IN ('gemini', 'ollama', 'fallback')),
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS visit_notes (
   simple_lines TEXT[] NOT NULL,
   draft_medicines JSONB NOT NULL DEFAULT '[]',
   "overlaps" JSONB NOT NULL DEFAULT '[]',
-  source TEXT NOT NULL CHECK (source IN ('gemini', 'fallback')),
+  source TEXT NOT NULL CHECK (source IN ('gemini', 'ollama', 'fallback')),
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS fasting_plans (
   date DATE NOT NULL,
   entries JSONB NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('draft', 'confirmed')),
-  source TEXT NOT NULL CHECK (source IN ('gemini', 'fallback')),
+  source TEXT NOT NULL CHECK (source IN ('gemini', 'ollama', 'fallback')),
   confirmed_by TEXT REFERENCES people(id),
   created_at TIMESTAMPTZ DEFAULT NOW()
 );

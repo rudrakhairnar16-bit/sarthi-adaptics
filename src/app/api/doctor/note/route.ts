@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { getRepository } from '@/lib/db';
 import { processDoctorNote } from '@/lib/ai';
 import { findOverlaps } from '@/lib/overlap';
-import { getClientIP } from '@/lib/security';
+import { getClientIP, aiRateLimiterCheck } from '@/lib/security';
 import { getMessage } from '@/lib/messages';
 import { v4 as uuidv4 } from 'uuid';
 import { DrugClass } from '@/types';
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   try {
     // Rate limit
     const ip = getClientIP(request);
-    const { allowed, retryAfter } = (await import('@/lib/security')).aiRateLimiterCheck(ip);
+    const { allowed, retryAfter } = await aiRateLimiterCheck(ip);
     if (!allowed) {
       return NextResponse.json(
         {

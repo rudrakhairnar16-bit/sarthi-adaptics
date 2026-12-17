@@ -1,5 +1,5 @@
 /**
- * Input Sanitization — Saathi
+ * Input Sanitization — Sarthi
  * Strips control characters, enforces length limits, prevents injection.
  */
 

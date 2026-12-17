@@ -1,5 +1,5 @@
 /**
- * In-Memory Repository Implementation — Saathi
+ * In-Memory Repository Implementation — Sarthi
  * Zero-setup demo store. Resets on cold start. Seeded with fictional data.
  */
 
@@ -22,6 +22,9 @@ import type {
   AlertLevel,
   Barrier,
   Action,
+  Resolution,
+  ResolutionAction,
+  ResolutionStatus,
 } from '@/types';
 import type { Repository, SeedData } from './repo';
 import { Repository as RepoInterface } from './repo';
@@ -34,6 +37,7 @@ interface MemoryStore {
   visitNotes: Map<string, VisitNote>;
   fastingPlans: Map<string, FastingPlan>;
   alerts: Map<string, Alert>;
+  resolutions: Map<string, Resolution>;
 }
 
 function createStore(): MemoryStore {
@@ -45,6 +49,7 @@ function createStore(): MemoryStore {
     visitNotes: new Map(),
     fastingPlans: new Map(),
     alerts: new Map(),
+    resolutions: new Map(),
   };
 }
 
@@ -82,6 +87,10 @@ const SEED_PEOPLE: Omit<Person, 'id'>[] = [
   { role: 'caregiver', name: 'Rahul', language: 'hi', elderId: '' }, // filled after elder created
   // Doctor: Dr. Mehta
   { role: 'doctor', name: 'Dr. Mehta', language: 'en', elderId: '' }, // filled after elder created
+  // Second elder: Suresh Kumar, 68, Delhi
+  { role: 'elder', name: 'Suresh Kumar', language: 'hi', elderId: undefined },
+  // Second caregiver: Anita, 38, daughter
+  { role: 'caregiver', name: 'Anita', language: 'hi', elderId: '' }, // filled after elder created
 ];
 
 const SEED_MEDICINES: Omit<Medicine, 'id' | 'elderId'>[] = [
@@ -189,6 +198,13 @@ export class InMemoryRepository implements RepoInterface {
   async getPeopleByElder(elderId: string): Promise<Person[]> {
     await this.ensureSeeded();
     return Array.from(this.store.people.values()).filter(p => p.elderId === elderId);
+  }
+
+  async getElderByCaregiver(caregiverId: string): Promise<Person | null> {
+    await this.ensureSeeded();
+    const caregiver = this.store.people.get(caregiverId);
+    if (!caregiver || !caregiver.elderId) return null;
+    return this.store.people.get(caregiver.elderId) ?? null;
   }
 
   async createPerson(person: Person): Promise<Person> {
@@ -353,6 +369,11 @@ export class InMemoryRepository implements RepoInterface {
     return alert;
   }
 
+  async getAlertById(id: string): Promise<Alert | null> {
+    await this.ensureSeeded();
+    return this.store.alerts.get(id) ?? null;
+  }
+
   async getAlertsByElder(elderId: string, unresolvedOnly = false): Promise<Alert[]> {
     await this.ensureSeeded();
     return Array.from(this.store.alerts.values())
@@ -367,6 +388,39 @@ export class InMemoryRepository implements RepoInterface {
     const updated = { ...alert, resolved: true };
     this.store.alerts.set(id, updated);
     return updated;
+  }
+
+  async updateAlert(id: string, updates: Partial<Alert>): Promise<Alert | null> {
+    await this.ensureSeeded();
+    const existing = this.store.alerts.get(id);
+    if (!existing) return null;
+    const updated = { ...existing, ...updates };
+    this.store.alerts.set(id, updated);
+    return updated;
+  }
+
+  // ---- Resolutions ----
+  async createResolution(resolution: Resolution): Promise<Resolution> {
+    await this.ensureSeeded();
+    this.store.resolutions.set(resolution.id, resolution);
+    return resolution;
+  }
+
+  async getResolutionsByAlert(alertId: string): Promise<Resolution[]> {
+    await this.ensureSeeded();
+    return Array.from(this.store.resolutions.values())
+      .filter(r => r.alertId === alertId)
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  }
+
+  async getResolutionsByElder(elderId: string): Promise<Resolution[]> {
+    await this.ensureSeeded();
+    // Get all alerts for this elder first
+    const alerts = Array.from(this.store.alerts.values()).filter(a => a.elderId === elderId);
+    const alertIds = new Set(alerts.map(a => a.id));
+    return Array.from(this.store.resolutions.values())
+      .filter(r => alertIds.has(r.alertId))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   // ---- Overlaps ----
@@ -390,34 +444,44 @@ export class InMemoryRepository implements RepoInterface {
     const doctor: Person = { id: SEED_DOCTOR_ID, ...SEED_PEOPLE[2], elderId: elder.id };
     this.store.people.set(doctor.id, doctor);
 
-    // Create medicines
-    const medicines: Medicine[] = SEED_MEDICINES.map(med => ({
-      id: generateId(),
-      elderId: SEED_ELDER_ID,
-      ...med,
-    }));
+    // Second elder + caregiver
+    const SEED_ELDER2_ID = 'elder2';
+    const SEED_CAREGIVER2_ID = 'caregiver2';
+    const elder2: Person = { id: SEED_ELDER2_ID, ...SEED_PEOPLE[3] };
+    this.store.people.set(elder2.id, elder2);
 
-    for (const med of medicines) {
-      this.store.medicines.set(med.id, med);
+    const caregiver2: Person = { id: SEED_CAREGIVER2_ID, ...SEED_PEOPLE[4], elderId: elder2.id };
+    this.store.people.set(caregiver2.id, caregiver2);
+
+    // Create medicines for both elders
+    const allElders = [{ id: SEED_ELDER_ID }, { id: SEED_ELDER2_ID }];
+    for (const e of allElders) {
+      const medicines: Medicine[] = SEED_MEDICINES.map(med => ({
+        id: generateId(),
+        elderId: e.id,
+        ...med,
+      }));
+      for (const med of medicines) {
+        this.store.medicines.set(med.id, med);
+      }
+
+      // Create dose events
+      const doseEvents = generateDoseEvents(e.id, medicines);
+      for (const de of doseEvents) {
+        const event: DoseEvent = { id: generateId(), ...de };
+        this.store.doseEvents.set(event.id, event);
+      }
     }
 
-    // Create dose events
-    const doseEvents = generateDoseEvents(elder.id, medicines);
-    const createdDoseEvents: DoseEvent[] = [];
-    for (const de of doseEvents) {
-      const event: DoseEvent = { id: generateId(), ...de };
-      this.store.doseEvents.set(event.id, event);
-      createdDoseEvents.push(event);
-    }
-
-    // Create a sample skip report (for demo)
-    const skippedEvents = createdDoseEvents.filter(e => e.status === 'skipped');
+    // Create a sample skip report (for demo, for elder1)
+    const skippedEvents = Array.from(this.store.doseEvents.values())
+      .filter(e => e.elderId === SEED_ELDER_ID && e.status === 'skipped');
     if (skippedEvents.length > 0) {
       const sampleEvent = skippedEvents[0];
       const skipReport: SkipReport = {
         id: generateId(),
         doseEventId: sampleEvent.id,
-        elderId: elder.id,
+        elderId: SEED_ELDER_ID,
         rawText: 'bhool gayi thi, chai peene ke baad yaad aaya',
         language: 'hi',
         category: 'forgot',
@@ -436,7 +500,7 @@ export class InMemoryRepository implements RepoInterface {
       // Create corresponding alert
       const alert: Alert = {
         id: generateId(),
-        elderId: elder.id,
+        elderId: SEED_ELDER_ID,
         level: 'info',
         reason: 'Missed morning dose: forgot (anchored to chai routine)',
         createdAt: nowISO(),

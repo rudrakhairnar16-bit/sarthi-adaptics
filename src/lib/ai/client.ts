@@ -1,10 +1,11 @@
 /**
- * Gemini AI Client — Saathi
- * Server-only. All AI calls go through this client with validation and fallbacks.
+ * AI Client — Sarthi
+ * Server-only. Supports local Ollama (default) and Gemini, with strict Zod validation and offline fallbacks.
  */
 
 import { GoogleGenAI } from '@google/genai';
-import type { Language, AISource, DrugClass, MedicineStatus, Medicine } from '@/types';
+import type { Language, AISource, DrugClass, MedicineStatus } from '@/types';
+import type { DecisionContext } from '@/lib/barrier/types';
 import {
   BarrierClassificationSchema,
   DoctorNoteSchema,
@@ -26,21 +27,119 @@ import {
   getGenericAIFallback,
 } from './fallbacks';
 import { aiRateLimiterCheck } from '@/lib/security/rateLimit';
+import { translateAIResponse, translate, translationService } from '@/lib/translation';
+
+// Helper: batch translate with concurrency control
+async function translateBatch(texts: string[], targetLang: Language): Promise<string[]> {
+  if (targetLang === 'en') return texts;
+  return translationService.translateBatch(texts, targetLang);
+}
 
 // ============================================================================
 // Configuration
 // ============================================================================
 
+const AI_PROVIDER = process.env.AI_PROVIDER || 'ollama';
+const OLLAMA_BASE_URL = (process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').replace(/\/$/, '');
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-// ============================================================================
-// Client Initialization
-// ============================================================================
+let cachedOllamaModel: string | null = null;
+let cachedOllamaCheckedAt = 0;
 
-function getClient(): GoogleGenAI | null {
+function getGeminiClient(): GoogleGenAI | null {
   if (!GEMINI_API_KEY) return null;
   return new GoogleGenAI({ apiKey: GEMINI_API_KEY, apiVersion: 'v1beta' });
+}
+
+async function resolveOllamaModel(): Promise<string | null> {
+  if (OLLAMA_MODEL) return OLLAMA_MODEL;
+  const now = Date.now();
+  if (cachedOllamaModel && now - cachedOllamaCheckedAt < 30_000) {
+    return cachedOllamaModel;
+  }
+  try {
+    const res = await fetch(`${OLLAMA_BASE_URL}/api/tags`, {
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { models?: Array<{ name?: string }> };
+    const firstModel = data.models?.[0]?.name || null;
+    cachedOllamaModel = firstModel;
+    cachedOllamaCheckedAt = now;
+    return firstModel;
+  } catch {
+    return null;
+  }
+}
+
+async function enforceAiRateLimit(ip: string | undefined, language: Language): Promise<void> {
+  if (!ip) return;
+  const { allowed, retryAfter } = await aiRateLimiterCheck(ip);
+  if (!allowed) {
+    const fallback = getRateLimitFallback(language);
+    throw new Error(`RATE_LIMITED|${retryAfter}|${fallback.message}`);
+  }
+}
+
+async function generateWithOllama(prompt: string, temperature: number): Promise<unknown | null> {
+  const model = await resolveOllamaModel();
+  if (!model) return null;
+
+  const res = await fetch(`${OLLAMA_BASE_URL}/api/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: 'user', content: prompt }],
+      format: 'json',
+      stream: false,
+      options: { temperature },
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Ollama returned ${res.status}`);
+  }
+
+  const data = (await res.json()) as { message?: { content?: string }; response?: string };
+  const raw = data.message?.content ?? data.response ?? '{}';
+  return JSON.parse(raw);
+}
+
+async function requestStructuredJson(
+  prompt: string,
+  geminiSchema: unknown,
+  temperature: number
+): Promise<{ parsed: unknown; source: 'ollama' | 'gemini' } | null> {
+  const preferOllama = AI_PROVIDER === 'ollama' || (AI_PROVIDER === 'auto' && !GEMINI_API_KEY);
+
+  if (preferOllama) {
+    const parsed = await generateWithOllama(prompt, temperature);
+    if (parsed !== null) {
+      return { parsed, source: 'ollama' };
+    }
+    if (AI_PROVIDER === 'ollama') {
+      return null;
+    }
+  }
+
+  const gemini = getGeminiClient();
+  if (!gemini) return null;
+
+  const response = await gemini.models.generateContent({
+    model: GEMINI_MODEL,
+    contents: prompt,
+    config: {
+      responseMimeType: 'application/json',
+      responseSchema: geminiSchema as never,
+      temperature,
+    },
+  });
+
+  return { parsed: JSON.parse(response.text || '{}'), source: 'gemini' };
 }
 
 // ============================================================================
@@ -50,11 +149,7 @@ function getClient(): GoogleGenAI | null {
 export interface ClassifyBarrierInput {
   text: string;
   language: Language;
-  context?: {
-    doseTime: string;
-    previousSkips: number;
-    barrierHistory: string[];
-  };
+  context?: DecisionContext;
 }
 
 export async function classifyBarrier(
@@ -67,21 +162,7 @@ export async function classifyBarrier(
   source: AISource;
   reasoning?: string;
 }> {
-  // Rate limit check
-  if (ip) {
-    const { allowed, retryAfter } = aiRateLimiterCheck(ip);
-    if (!allowed) {
-      const fallback = getRateLimitFallback(input.language);
-      throw new Error(`RATE_LIMITED|${retryAfter}|${fallback.message}`);
-    }
-  }
-
-  const client = getClient();
-  if (!client) {
-    // No API key - use fallback
-    const fallback = classifyBarrierFallbackWrapper(input.text, input.language, input.context as any);
-    return { ...fallback, source: 'fallback' };
-  }
+  await enforceAiRateLimit(ip, input.language);
 
   try {
     const prompt = `${BARRIER_CLASSIFICATION_INSTRUCTIONS}
@@ -94,32 +175,20 @@ Recent barriers: ${input.context?.barrierHistory?.join(', ') || 'none'}
 
 Output JSON only.`;
 
-    const response = await client.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: BarrierClassificationSchema,
-        temperature: 0.1,
-      },
-    });
-
-    const parsed = JSON.parse(response.text || '{}');
-    const validation = validateBarrierClassification(parsed);
-
-    if (validation.success) {
-      return { ...validation.data, source: 'gemini' };
+    const result = await requestStructuredJson(prompt, BarrierClassificationSchema, 0.1);
+    if (result) {
+      const validation = validateBarrierClassification(result.parsed);
+      if (validation.success) {
+        return { ...validation.data, source: result.source };
+      }
+      console.warn('[AI] Barrier classification validation failed:', validation.error);
     }
-
-    // Validation failed - use fallback
-    console.warn('[AI] Barrier classification validation failed:', validation.error);
-    const fallback = classifyBarrierFallbackWrapper(input.text, input.language, input.context as any);
-    return { ...fallback, source: 'fallback' };
   } catch (error) {
     console.error('[AI] Barrier classification error:', error);
-    const fallback = classifyBarrierFallbackWrapper(input.text, input.language, input.context as any);
-    return { ...fallback, source: 'fallback' };
   }
+
+  const fallback = classifyBarrierFallbackWrapper(input.text, input.language, input.context);
+  return { ...fallback, source: 'fallback' };
 }
 
 // ============================================================================
@@ -150,37 +219,7 @@ export async function processDoctorNote(
   draftMedicines: DraftMedicine[];
   source: AISource;
 }> {
-  if (ip) {
-    const { allowed, retryAfter } = aiRateLimiterCheck(ip);
-    if (!allowed) {
-      const fallback = getRateLimitFallback(input.language);
-      throw new Error(`RATE_LIMITED|${retryAfter}|${fallback.message}`);
-    }
-  }
-
-  const client = getClient();
-  if (!client) {
-    const fallback = buildDoctorNoteFallback({
-      elderId: input.elderId,
-      rawText: input.text,
-      language: input.language,
-      existingMedicines: input.existingMedicines.map(m => ({
-        name: m.name,
-        activeIngredient: m.activeIngredient,
-        drugClass: m.drugClass,
-        doseText: m.doseText,
-        times: m.times,
-        withFood: m.withFood,
-        status: m.status,
-        prescribedBy: m.prescribedBy,
-      })),
-    });
-    return {
-      simpleLines: fallback.simpleLines,
-      draftMedicines: fallback.draftMedicines,
-      source: 'fallback',
-    };
-  }
+  await enforceAiRateLimit(ip, input.language);
 
   try {
     const medicinesContext = input.existingMedicines.length > 0
@@ -204,71 +243,56 @@ ${medicinesContext}
 
 Output JSON only.`;
 
-    const response = await client.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: DoctorNoteSchema,
-        temperature: 0.1,
-      },
-    });
+    const result = await requestStructuredJson(prompt, DoctorNoteSchema, 0.1);
+    if (result) {
+      const validation = validateDoctorNote(result.parsed);
+      if (validation.success) {
+        let simpleLines = validation.data.simpleLines;
+        let draftMedicines = validation.data.draftMedicines;
 
-    const parsed = JSON.parse(response.text || '{}');
-    const validation = validateDoctorNote(parsed);
+        if (input.language === 'hi') {
+          simpleLines = await translateBatch(simpleLines, 'hi');
+          draftMedicines = await Promise.all(draftMedicines.map(async (med) => ({
+            ...med,
+            name: await translate(med.name, 'hi'),
+            activeIngredient: await translate(med.activeIngredient, 'hi'),
+            doseText: await translate(med.doseText, 'hi'),
+            prescribedBy: await translate(med.prescribedBy, 'hi'),
+          })));
+        }
 
-    if (validation.success) {
-      return {
-        simpleLines: validation.data.simpleLines,
-        draftMedicines: validation.data.draftMedicines,
-        source: 'gemini',
-      };
+        return {
+          simpleLines,
+          draftMedicines,
+          source: result.source,
+        };
+      }
+      console.warn('[AI] Doctor note validation failed:', validation.error);
     }
-
-    console.warn('[AI] Doctor note validation failed:', validation.error);
-    const fallback = buildDoctorNoteFallback({
-      elderId: input.elderId,
-      rawText: input.text,
-      language: input.language,
-      existingMedicines: input.existingMedicines.map(m => ({
-        name: m.name,
-        activeIngredient: m.activeIngredient,
-        drugClass: m.drugClass,
-        doseText: m.doseText,
-        times: m.times,
-        withFood: m.withFood,
-        status: m.status,
-        prescribedBy: m.prescribedBy,
-      })),
-    });
-    return {
-      simpleLines: fallback.simpleLines,
-      draftMedicines: fallback.draftMedicines,
-      source: 'fallback',
-    };
   } catch (error) {
     console.error('[AI] Doctor note error:', error);
-    const fallback = buildDoctorNoteFallback({
-      elderId: input.elderId,
-      rawText: input.text,
-      language: input.language,
-      existingMedicines: input.existingMedicines.map(m => ({
-        name: m.name,
-        activeIngredient: m.activeIngredient,
-        drugClass: m.drugClass,
-        doseText: m.doseText,
-        times: m.times,
-        withFood: m.withFood,
-        status: m.status,
-        prescribedBy: m.prescribedBy,
-      })),
-    });
-    return {
-      simpleLines: fallback.simpleLines,
-      draftMedicines: fallback.draftMedicines,
-      source: 'fallback',
-    };
   }
+
+  const fallback = buildDoctorNoteFallback({
+    elderId: input.elderId,
+    rawText: input.text,
+    language: input.language,
+    existingMedicines: input.existingMedicines.map(m => ({
+      name: m.name,
+      activeIngredient: m.activeIngredient,
+      drugClass: m.drugClass,
+      doseText: m.doseText,
+      times: m.times,
+      withFood: m.withFood,
+      status: m.status,
+      prescribedBy: m.prescribedBy,
+    })),
+  });
+  return {
+    simpleLines: fallback.simpleLines,
+    draftMedicines: fallback.draftMedicines,
+    source: 'fallback',
+  };
 }
 
 // ============================================================================
@@ -302,25 +326,7 @@ export async function enhanceFastingPlan(
   }>;
   source: AISource;
 }> {
-  if (ip) {
-    const { allowed, retryAfter } = aiRateLimiterCheck(ip);
-    if (!allowed) {
-      const fallback = getRateLimitFallback(input.language);
-      throw new Error(`RATE_LIMITED|${retryAfter}|${fallback.message}`);
-    }
-  }
-
-  const client = getClient();
-  if (!client) {
-    const fallback = buildFastingPlanFallback(
-      input.elderId,
-      input.occasion,
-      input.date,
-      input.medicines as any,
-      input.language
-    );
-    return { entries: fallback.entries, source: 'fallback' };
-  }
+  await enforceAiRateLimit(ip, input.language);
 
   try {
     const prompt = `${FASTING_PLAN_INSTRUCTIONS}
@@ -333,43 +339,34 @@ ${JSON.stringify(input.medicines, null, 2)}
 
 Output JSON only.`;
 
-    const response = await client.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: FastingPlanSchema,
-        temperature: 0.2,
-      },
-    });
-
-    const parsed = JSON.parse(response.text || '{}');
-    const validation = validateFastingPlan(parsed);
-
-    if (validation.success) {
-      return { entries: validation.data.entries, source: 'gemini' };
+    const result = await requestStructuredJson(prompt, FastingPlanSchema, 0.2);
+    if (result) {
+      const validation = validateFastingPlan(result.parsed);
+      if (validation.success) {
+        let entries = validation.data.entries;
+        if (input.language === 'hi') {
+          entries = await Promise.all(entries.map(async (entry) => ({
+            ...entry,
+            reason: await translate(entry.reason, 'hi'),
+            askDoctor: await translate(entry.askDoctor, 'hi'),
+          })));
+        }
+        return { entries, source: result.source };
+      }
+      console.warn('[AI] Fasting plan validation failed:', validation.error);
     }
-
-    console.warn('[AI] Fasting plan validation failed:', validation.error);
-    const fallback = buildFastingPlanFallback(
-      input.elderId,
-      input.occasion,
-      input.date,
-      input.medicines as any,
-      input.language
-    );
-    return { entries: fallback.entries, source: 'fallback' };
   } catch (error) {
     console.error('[AI] Fasting plan error:', error);
-    const fallback = buildFastingPlanFallback(
-      input.elderId,
-      input.occasion,
-      input.date,
-      input.medicines as any,
-      input.language
-    );
-    return { entries: fallback.entries, source: 'fallback' };
   }
+
+  const fallback = buildFastingPlanFallback(
+    input.elderId,
+    input.occasion,
+    input.date,
+    input.medicines,
+    input.language
+  );
+  return { entries: fallback.entries, source: 'fallback' };
 }
 
 // ============================================================================

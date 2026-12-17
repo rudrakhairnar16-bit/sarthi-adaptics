@@ -1,5 +1,5 @@
 /**
- * Why Skipped Flow — Saathi
+ * Why Skipped Flow — Sarthi
  * Voice + Text + 7 Tap Cards for skip reason
  */
 
@@ -7,9 +7,50 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { BigButton, SkipReasonCards } from '@/components/ui';
+import { BigButton, SkipReasonCards, Breadcrumb, Skeleton } from '@/components/ui';
 import { useElderContext } from '../layout';
 import { getMessage, getAllMessages } from '@/lib/messages';
+import { csrfHeaders } from '@/lib/security/csrfClient';
+
+// SpeechRecognition type declarations
+interface SpeechRecognitionEvent extends Event {
+  resultIndex: number;
+  results: SpeechRecognitionResultList;
+}
+interface SpeechRecognitionErrorEvent extends Event {
+  error: string;
+  message: string;
+}
+interface SpeechRecognitionResultList {
+  length: number;
+  item(index: number): SpeechRecognitionResult;
+  [index: number]: SpeechRecognitionResult;
+}
+interface SpeechRecognitionResult {
+  length: number;
+  item(index: number): SpeechRecognitionAlternative;
+  [index: number]: SpeechRecognitionAlternative;
+  isFinal: boolean;
+}
+interface SpeechRecognitionAlternative {
+  transcript: string;
+  confidence: number;
+}
+interface SpeechRecognition extends EventTarget {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  start(): void;
+  stop(): void;
+  abort(): void;
+  onresult: (event: SpeechRecognitionEvent) => void;
+  onerror: (event: SpeechRecognitionErrorEvent) => void;
+  onend: () => void;
+}
+interface WindowWithSpeechRecognition {
+  SpeechRecognition?: { new (): SpeechRecognition };
+  webkitSpeechRecognition?: { new (): SpeechRecognition };
+}
 
 type SkipReason =
   | 'forgot'
@@ -38,14 +79,45 @@ export default function WhySkipped() {
   const [voiceError, setVoiceError] = useState(false);
   const [action, setAction] = useState<SkipReasonAction | null>(null);
   const [redFlag, setRedFlag] = useState(false);
+  const [doses, setDoses] = useState<Array<{ id: string; medicineName: string; time: string; status: string }>>([]);
+  const [selectedDoseId, setSelectedDoseId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const messages = getAllMessages(language);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Load today's dose events so the skip is reported against a real dose
+  useEffect(() => {
+    async function fetchDoses() {
+      try {
+        const res = await fetch('/api/elder/elder1/schedule');
+        if (res.ok) {
+          const data = await res.json();
+          const list = (data.doses ?? []) as Array<{ id: string; medicineName: string; time: string; status: string }>;
+          setDoses(list);
+          // Auto-select the first pending dose to report as skipped
+          const pending = list.find(d => d.status === 'pending') ?? list[0] ?? null;
+          setSelectedDoseId(pending?.id ?? null);
+        } else {
+          setDoses([]);
+          setSelectedDoseId(null);
+        }
+      } catch {
+        setDoses([]);
+        setSelectedDoseId(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchDoses();
+  }, []);
+
   // Initialize speech recognition
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition = (window as Window & { SpeechRecognition: any; webkitSpeechRecognition: any }).SpeechRecognition || (window as Window & { SpeechRecognition: any; webkitSpeechRecognition: any }).webkitSpeechRecognition;
+      const win = window as unknown as WindowWithSpeechRecognition;
+      const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
       const rec = new SpeechRecognition();
       rec.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
       rec.continuous = false;
@@ -78,7 +150,7 @@ export default function WhySkipped() {
         }
       };
 
-      setRecognition(rec);
+      setTimeout(() => setRecognition(rec), 0);
     }
   }, [language]);
 
@@ -105,13 +177,14 @@ export default function WhySkipped() {
   };
 
   const handleSubmit = async () => {
+    if (!selectedDoseId) return;
     const text = customText.trim() || getDefaultTextForReason(selectedReason!);
-    const doseEventId = 'demo-dose-1'; // In real app, get from context
+    const doseEventId = selectedDoseId;
 
     try {
       const res = await fetch('/api/dose/skip', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...csrfHeaders() },
         body: JSON.stringify({ doseEventId, elderId: 'elder1', text, language }),
       });
 
@@ -184,6 +257,14 @@ export default function WhySkipped() {
   if (step === 'select') {
     return (
       <div className="flex flex-col gap-6 max-w-xl mx-auto w-full">
+        <Breadcrumb
+          items={[
+            { label: 'Home', labelHi: 'होम', href: '/elder' },
+            { label: 'My Medicines', labelHi: 'मेरी दवाएं', href: '/elder/medicines' },
+            { label: 'Why Skipped', labelHi: 'क्यों छूटी', href: '/elder/why-skipped' },
+          ]}
+          language={language}
+        />
         <header>
           <h1 className="text-2xl font-bold text-center text-[var(--color-text-primary)] mb-2">
             {getMessage('whySkippedTitle', language)}
@@ -192,6 +273,34 @@ export default function WhySkipped() {
             {getMessage('whySkippedPlaceholder', language)}
           </p>
         </header>
+
+        {loading && (
+          <div className="card p-12 flex flex-col items-center justify-center gap-2 text-center">
+            <Skeleton className="w-12 h-12 rounded-full" height={48} width={48} />
+            <p className="text-[var(--color-text-secondary)]">
+              {language === 'en' ? 'Loading your medicines…' : 'आपकी दवाएं लोड हो रही हैं…'}
+            </p>
+          </div>
+        )}
+
+        {!loading && doses.length === 0 && (
+          <div className="card p-12 flex flex-col items-center justify-center gap-3 text-center">
+            <span className="text-4xl" aria-hidden="true">💊</span>
+            <p className="text-[var(--color-text-secondary)]">
+              {language === 'en' ? 'No doses scheduled for today.' : 'आज के लिए कोई खुराक निर्धारित नहीं है।'}
+            </p>
+          </div>
+        )}
+
+        {!loading && doses.length > 0 && selectedDoseId && (
+          <div className="card p-4">
+            <p className="text-center text-[var(--color-text-secondary)] mb-3 text-sm font-medium">
+              {language === 'en'
+                ? `Reporting missed dose: ${doses.find(d => d.id === selectedDoseId)?.medicineName} at ${doses.find(d => d.id === selectedDoseId)?.time}`
+                : `छूटी खुराक की रिपोर्ट: ${doses.find(d => d.id === selectedDoseId)?.medicineName} ${doses.find(d => d.id === selectedDoseId)?.time} पर`}
+            </p>
+          </div>
+        )}
 
         {/* Voice Input */}
         <div className="card p-4 space-y-3">
@@ -272,7 +381,7 @@ export default function WhySkipped() {
           variant="primary"
           fullWidth
           onClick={handleSubmit}
-          disabled={!selectedReason && !customText.trim()}
+          disabled={!selectedDoseId || (!selectedReason && !customText.trim())}
         >
           {getMessage('languageEnglish', language) === 'English' ? 'Submit' : 'भेजें'}
         </BigButton>

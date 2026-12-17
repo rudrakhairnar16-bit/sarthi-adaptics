@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { getRepository } from '@/lib/db';
 import { makeDecision } from '@/lib/barrier';
 import { classifyBarrier as classifyBarrierAI } from '@/lib/ai';
-import { getClientIP } from '@/lib/security';
+import { getClientIP, aiRateLimiterCheck } from '@/lib/security';
 import { getMessage } from '@/lib/messages';
 import type { Barrier, Language } from '@/types';
 
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   try {
     // Rate limit
     const ip = getClientIP(request);
-    const { allowed, retryAfter } = (await import('@/lib/security')).aiRateLimiterCheck(ip);
+    const { allowed, retryAfter } = await aiRateLimiterCheck(ip);
     if (!allowed) {
       return NextResponse.json(
         {
@@ -76,9 +76,12 @@ export async function POST(request: NextRequest) {
       text,
       language: language as Language,
       context: {
+        elderId,
+        medicineId: doseEvent.medicineId,
         doseTime: doseEvent.scheduledAt.slice(11, 16), // HH:MM
         previousSkips,
         barrierHistory,
+        language: language as Language,
       },
     }, ip);
 
@@ -124,6 +127,35 @@ export async function POST(request: NextRequest) {
         createdAt: new Date().toISOString(),
         resolved: false,
       });
+
+      // Escalation for red flags: create an additional escalation alert
+      if (redFlag) {
+        await repo.createAlert({
+          id: `alert_escalate_${Date.now()}`,
+          elderId,
+          level: 'urgent',
+          reason: `🚨 EMERGENCY ESCALATION: Red-flag symptom reported — immediate caregiver action needed`,
+          createdAt: new Date().toISOString(),
+          resolved: false,
+        });
+      }
+    }
+
+    // Refill alert: if no pending doses remain for this medicine, flag for refill
+    const medicine = await repo.getMedicine(doseEvent.medicineId);
+    if (medicine) {
+      const remainingPending = await repo.getDoseEventsByElder(elderId);
+      const pendingForMed = remainingPending.filter(e => e.medicineId === doseEvent.medicineId && e.status === 'pending');
+      if (pendingForMed.length === 0) {
+        await repo.createAlert({
+          id: `alert_refill_${Date.now()}`,
+          elderId,
+          level: 'info',
+          reason: `Medicine refill needed: ${medicine.name} — no pending doses remaining`,
+          createdAt: new Date().toISOString(),
+          resolved: false,
+        });
+      }
     }
 
     // Return response

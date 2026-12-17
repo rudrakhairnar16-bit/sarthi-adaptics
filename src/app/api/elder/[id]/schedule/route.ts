@@ -6,8 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRepository } from '@/lib/db';
 import { getMessage } from '@/lib/messages';
-
-export const runtime = 'edge';
+import { getRequestSession, verifyElderAccess } from '@/lib/auth/guard';
 
 export async function GET(
   request: NextRequest,
@@ -15,6 +14,16 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+
+    const session = await getRequestSession();
+    const hasAccess = await verifyElderAccess(session, id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        { error: 'forbidden', message: getMessage('somethingWentWrong', 'en') },
+        { status: 403 }
+      );
+    }
+
     const repo = await getRepository();
 
     // Verify elder exists

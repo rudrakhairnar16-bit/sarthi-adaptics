@@ -1,5 +1,5 @@
 /**
- * Supabase Repository Implementation — Saathi
+ * Supabase Repository Implementation — Sarthi
  * Persistent storage for production deployments.
  * Implements the Repository interface from repo.ts
  */
@@ -12,6 +12,7 @@ import type {
   SkipReport,
   VisitNote,
   FastingPlan,
+  FastingPlanEntry,
   Alert,
   Overlap,
   Language,
@@ -23,6 +24,11 @@ import type {
   AlertLevel,
   Barrier,
   Action,
+  Resolution,
+  ResolutionAction,
+  ResolutionStatus,
+  AISource,
+  Occasion,
 } from '@/types';
 import type { Repository, SeedData } from './repo';
 import { v4 as uuidv4 } from 'uuid';
@@ -43,45 +49,136 @@ function getSupabase(): SupabaseClient {
 }
 
 // ============================================================================
+// Database Row Types
+// ============================================================================
+
+interface PersonRow {
+  id: string;
+  role: string;
+  name: string;
+  language: string;
+  elder_id: string | null;
+}
+
+interface MedicineRow {
+  id: string;
+  elder_id: string;
+  name: string;
+  active_ingredient: string;
+  drug_class: string;
+  dose_text: string;
+  times: unknown[];
+  with_food: boolean;
+  prescribed_by: string;
+  status: string;
+}
+
+interface DoseEventRow {
+  id: string;
+  medicine_id: string;
+  elder_id: string;
+  scheduled_at: string;
+  status: string;
+  acted_at: string | null;
+}
+
+interface SkipReportRow {
+  id: string;
+  dose_event_id: string;
+  elder_id: string;
+  raw_text: string;
+  language: string;
+  category: string;
+  confidence: number;
+  red_flag: boolean;
+  action: unknown;
+  source: string;
+  created_at: string;
+}
+
+interface VisitNoteRow {
+  id: string;
+  elder_id: string;
+  raw_text: string;
+  simple_lines: string[];
+  draft_medicines: unknown[];
+  overlaps: unknown[];
+  source: string;
+  created_at: string;
+}
+
+interface FastingPlanRow {
+  id: string;
+  elder_id: string;
+  occasion: string;
+  date: string;
+  entries: unknown[];
+  status: string;
+  source: string;
+  confirmed_by: string | null;
+}
+
+interface AlertRow {
+  id: string;
+  elder_id: string;
+  level: string;
+  reason: string;
+  created_at: string;
+  resolved: boolean;
+}
+
+interface ResolutionRow {
+  id: string;
+  alert_id: string;
+  caregiver_id: string;
+  action: string;
+  notes: string | null;
+  status: string;
+  created_at: string;
+  resolved_at: string | null;
+  follow_up_at: string | null;
+}
+
+// ============================================================================
 // Type Mappers (DB ↔ Domain)
 // ============================================================================
 
-function mapPersonFromDB(row: any): Person {
+function mapPersonFromDB(row: PersonRow): Person {
   return {
     id: row.id,
-    role: row.role,
+    role: row.role as Role,
     name: row.name,
-    language: row.language,
-    elderId: row.elder_id,
+    language: row.language as Language,
+    elderId: row.elder_id ?? undefined,
   };
 }
 
-function mapPersonToDB(person: Person): any {
+function mapPersonToDB(person: Person): PersonRow {
   return {
     id: person.id,
     role: person.role,
     name: person.name,
     language: person.language,
-    elder_id: person.elderId,
+    elder_id: person.elderId ?? null,
   };
 }
 
-function mapMedicineFromDB(row: any): Medicine {
+function mapMedicineFromDB(row: MedicineRow): Medicine {
   return {
     id: row.id,
     elderId: row.elder_id,
     name: row.name,
     activeIngredient: row.active_ingredient,
-    drugClass: row.drug_class,
+    drugClass: row.drug_class as DrugClass,
     doseText: row.dose_text,
-    times: row.times,
+    times: row.times as string[],
     withFood: row.with_food,
     prescribedBy: row.prescribed_by,
-    status: row.status,
+    status: row.status as MedicineStatus,
   };
 }
 
-function mapMedicineToDB(medicine: Medicine): any {
+function mapMedicineToDB(medicine: Medicine): MedicineRow {
   return {
     id: medicine.id,
     elder_id: medicine.elderId,
@@ -96,49 +193,49 @@ function mapMedicineToDB(medicine: Medicine): any {
   };
 }
 
-function mapDoseEventFromDB(row: any): DoseEvent {
+function mapDoseEventFromDB(row: DoseEventRow): DoseEvent {
   return {
     id: row.id,
     medicineId: row.medicine_id,
     elderId: row.elder_id,
     scheduledAt: row.scheduled_at,
-    status: row.status,
-    actedAt: row.acted_at,
+    status: row.status as DoseStatus,
+    actedAt: row.acted_at ?? undefined,
   };
 }
 
-function mapDoseEventToDB(event: DoseEvent): any {
+function mapDoseEventToDB(event: DoseEvent): DoseEventRow {
   return {
     id: event.id,
     medicine_id: event.medicineId,
     elder_id: event.elderId,
     scheduled_at: event.scheduledAt,
     status: event.status,
-    acted_at: event.actedAt,
+    acted_at: event.actedAt ?? null,
   };
 }
 
-function mapSkipReportFromDB(row: any): SkipReport {
+function mapSkipReportFromDB(row: SkipReportRow): SkipReport {
   return {
     id: row.id,
     doseEventId: row.dose_event_id,
     elderId: row.elder_id,
     rawText: row.raw_text,
-    language: row.language,
-    category: row.category,
+    language: row.language as Language,
+    category: row.category as Barrier,
     confidence: row.confidence,
     redFlag: row.red_flag,
-    action: row.action,
-    source: row.source,
+    action: row.action as Action,
+    source: row.source as AISource,
     createdAt: row.created_at,
   };
 }
 
-function mapSkipReportToDB(report: SkipReport): any {
+function mapSkipReportToDB(report: SkipReport): SkipReportRow {
   return {
     id: report.id,
     dose_event_id: report.doseEventId,
-    elder_id: report.elderId,
+    elder_id: report.elderId ?? null,
     raw_text: report.rawText,
     language: report.language,
     category: report.category,
@@ -150,70 +247,70 @@ function mapSkipReportToDB(report: SkipReport): any {
   };
 }
 
-function mapVisitNoteFromDB(row: any): VisitNote {
+function mapVisitNoteFromDB(row: VisitNoteRow): VisitNote {
   return {
     id: row.id,
     elderId: row.elder_id,
     rawText: row.raw_text,
     simpleLines: row.simple_lines,
-    draftMedicines: row.draft_medicines,
-    overlaps: row.overlaps,
-    source: row.source,
+    draftMedicines: row.draft_medicines as Medicine[],
+    overlaps: row.overlaps as Overlap[],
+    source: row.source as AISource,
     createdAt: row.created_at,
   };
 }
 
-function mapVisitNoteToDB(note: VisitNote): any {
+function mapVisitNoteToDB(note: VisitNote): VisitNoteRow {
   return {
     id: note.id,
     elder_id: note.elderId,
     raw_text: note.rawText,
     simple_lines: note.simpleLines,
-    draft_medicines: note.draftMedicines,
-    overlaps: note.overlaps,
+    draft_medicines: note.draftMedicines as unknown[],
+    overlaps: note.overlaps as unknown[],
     source: note.source,
     created_at: note.createdAt,
   };
 }
 
-function mapFastingPlanFromDB(row: any): FastingPlan {
+function mapFastingPlanFromDB(row: FastingPlanRow): FastingPlan {
   return {
     id: row.id,
     elderId: row.elder_id,
-    occasion: row.occasion,
+    occasion: row.occasion as Occasion,
     date: row.date,
-    entries: row.entries,
-    status: row.status,
-    source: row.source,
-    confirmedBy: row.confirmed_by,
+    entries: row.entries as FastingPlanEntry[],
+    status: row.status as PlanStatus,
+    source: row.source as AISource,
+    confirmedBy: row.confirmed_by ?? undefined,
   };
 }
 
-function mapFastingPlanToDB(plan: FastingPlan): any {
+function mapFastingPlanToDB(plan: FastingPlan): FastingPlanRow {
   return {
     id: plan.id,
     elder_id: plan.elderId,
     occasion: plan.occasion,
     date: plan.date,
-    entries: plan.entries,
+    entries: plan.entries as unknown[],
     status: plan.status,
     source: plan.source,
-    confirmed_by: plan.confirmedBy,
+    confirmed_by: plan.confirmedBy ?? null,
   };
 }
 
-function mapAlertFromDB(row: any): Alert {
+function mapAlertFromDB(row: AlertRow): Alert {
   return {
     id: row.id,
     elderId: row.elder_id,
-    level: row.level,
+    level: row.level as AlertLevel,
     reason: row.reason,
     createdAt: row.created_at,
     resolved: row.resolved,
   };
 }
 
-function mapAlertToDB(alert: Alert): any {
+function mapAlertToDB(alert: Alert): AlertRow {
   return {
     id: alert.id,
     elder_id: alert.elderId,
@@ -221,6 +318,34 @@ function mapAlertToDB(alert: Alert): any {
     reason: alert.reason,
     created_at: alert.createdAt,
     resolved: alert.resolved,
+  };
+}
+
+function mapResolutionFromDB(row: ResolutionRow): Resolution {
+  return {
+    id: row.id,
+    alertId: row.alert_id,
+    caregiverId: row.caregiver_id,
+    action: row.action as ResolutionAction,
+    notes: row.notes ?? '',
+    status: row.status as ResolutionStatus,
+    createdAt: row.created_at,
+    resolvedAt: row.resolved_at ?? undefined,
+    followUpAt: row.follow_up_at ?? undefined,
+  };
+}
+
+function mapResolutionToDB(resolution: Resolution): ResolutionRow {
+  return {
+    id: resolution.id,
+    alert_id: resolution.alertId,
+    caregiver_id: resolution.caregiverId,
+    action: resolution.action,
+    notes: resolution.notes,
+    status: resolution.status,
+    created_at: resolution.createdAt,
+    resolved_at: resolution.resolvedAt ?? null,
+    follow_up_at: resolution.followUpAt ?? null,
   };
 }
 
@@ -246,6 +371,14 @@ export class SupabaseRepository implements Repository {
     const { data, error } = await this.sb.from('people').select('*').eq('elder_id', elderId);
     if (error || !data) return [];
     return data.map(mapPersonFromDB);
+  }
+
+  async getElderByCaregiver(caregiverId: string): Promise<Person | null> {
+    const { data, error } = await this.sb.from('people').select('*').eq('id', caregiverId).single();
+    if (error || !data) return null;
+    const caregiver = mapPersonFromDB(data);
+    if (!caregiver.elderId) return null;
+    return this.getPerson(caregiver.elderId);
   }
 
   async createPerson(person: Person): Promise<Person> {
@@ -425,6 +558,42 @@ export class SupabaseRepository implements Repository {
     const { data, error } = await this.sb.from('alerts').update({ resolved: true }).eq('id', id).select().single();
     if (error || !data) return null;
     return mapAlertFromDB(data);
+  }
+
+  async getAlertById(id: string): Promise<Alert | null> {
+    const { data, error } = await this.sb.from('alerts').select('*').eq('id', id).single();
+    if (error || !data) return null;
+    return mapAlertFromDB(data);
+  }
+
+  async updateAlert(id: string, updates: Partial<Alert>): Promise<Alert | null> {
+    const { data, error } = await this.sb.from('alerts').update(mapAlertToDB(updates as Alert)).eq('id', id).select().single();
+    if (error || !data) return null;
+    return mapAlertFromDB(data);
+  }
+
+  // ---- Resolutions ----
+  async createResolution(resolution: Resolution): Promise<Resolution> {
+    const { data, error } = await this.sb.from('resolutions').insert(mapResolutionToDB(resolution)).select().single();
+    if (error) throw error;
+    return mapResolutionFromDB(data);
+  }
+
+  async getResolutionsByAlert(alertId: string): Promise<Resolution[]> {
+    const { data, error } = await this.sb.from('resolutions').select('*').eq('alert_id', alertId).order('created_at', { ascending: true });
+    if (error || !data) return [];
+    return data.map(mapResolutionFromDB);
+  }
+
+  async getResolutionsByElder(elderId: string): Promise<Resolution[]> {
+    // Get all alerts for this elder first
+    const { data: alerts, error: alertsError } = await this.sb.from('alerts').select('id').eq('elder_id', elderId);
+    if (alertsError || !alerts) return [];
+    const alertIds = alerts.map(a => a.id);
+    if (alertIds.length === 0) return [];
+    const { data, error } = await this.sb.from('resolutions').select('*').in('alert_id', alertIds).order('created_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map(mapResolutionFromDB);
   }
 
   // ---- Overlaps ----

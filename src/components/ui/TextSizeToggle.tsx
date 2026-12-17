@@ -1,5 +1,5 @@
 /**
- * TextSizeToggle — Saathi UI Component
+ * TextSizeToggle — Sarthi UI Component
  * A / A+ / A++ text size control persisted in localStorage
  */
 
@@ -28,7 +28,7 @@ const SIZE_TOOLTIPS: Record<TextSize, { en: string; hi: string }> = {
   large: { en: 'Largest text', hi: 'सबसे बड़ा टेक्स्ट' },
 };
 
-const STORAGE_KEY = 'saathi_text_size';
+const STORAGE_KEY = 'sarthi_text_size';
 
 export function TextSizeToggle({ language = 'en' }: { language?: 'en' | 'hi' }) {
   const [size, setSize] = useState<TextSize>('small');
@@ -36,15 +36,19 @@ export function TextSizeToggle({ language = 'en' }: { language?: 'en' | 'hi' }) 
 
   // Load from localStorage on mount
   useEffect(() => {
-    setMounted(true);
+    let stored: TextSize | null = null;
     try {
-      const stored = localStorage.getItem(STORAGE_KEY) as TextSize | null;
-      if (stored && SIZE_CLASSES[stored]) {
-        setSize(stored);
-      }
+      stored = localStorage.getItem(STORAGE_KEY) as TextSize | null;
     } catch {
       // localStorage not available
     }
+    const timer = setTimeout(() => {
+      setMounted(true);
+      if (stored && SIZE_CLASSES[stored]) {
+        setSize(stored);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Apply to document and save

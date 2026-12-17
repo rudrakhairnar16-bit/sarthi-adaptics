@@ -1,5 +1,5 @@
 /**
- * Friendly Messages — Saathi
+ * Friendly Messages — Sarthi
  * All user-facing messages in English and Hindi.
  * Never show raw errors to elders.
  */
@@ -13,6 +13,18 @@ export interface MessageSet {
 
 export const MESSAGES: Record<string, MessageSet> = {
   // General
+  pageNotFound: {
+    en: 'Page not found',
+    hi: 'पृष्ठ नहीं मिला',
+  },
+  pageNotFoundHint: {
+    en: 'The page you are looking for might have moved or been removed.',
+    hi: 'आप जिस पृष्ठ को ढूंढ रहे हैं वह हट गया है या स्थानांतरित हो सकता है।',
+  },
+  goHome: {
+    en: 'Go Home',
+    hi: 'होम पर जाएं',
+  },
   somethingWentWrong: {
     en: 'Something went wrong. Let\'s try again.',
     hi: 'थोड़ी दिक्कत आ गई। फिर से कोशिश करते हैं।',
@@ -326,6 +338,52 @@ export const MESSAGES: Record<string, MessageSet> = {
     hi: 'तुरंत आपातकालीन सेवाओं या अपने डॉक्टर को कॉल करें।',
   },
 
+  // Registration
+  registerTitle: {
+    en: 'Create Account',
+    hi: 'खाता बनाएं',
+  },
+  registerSubtitle: {
+    en: 'Join Sarthi to manage your medications',
+    hi: 'अपनी दवाएं प्रबंधित करने के लिए सार्थी से जुड़ें',
+  },
+  registerNameLabel: {
+    en: 'Full Name',
+    hi: 'पूरा नाम',
+  },
+  registerNamePlaceholder: {
+    en: 'e.g., Kamla Ben',
+    hi: 'जैसे, कमला बेन',
+  },
+  registerUserIdLabel: {
+    en: 'User ID',
+    hi: 'यूजर आईडी',
+  },
+  registerUserIdPlaceholder: {
+    en: 'e.g., elder1, caregiver1',
+    hi: 'जैसे, एल्डर1, केयरगिवर1',
+  },
+  registerAlreadyHaveAccount: {
+    en: 'Already have an account?',
+    hi: 'पहले से खाता है?',
+  },
+  registerSignInLink: {
+    en: 'Sign In',
+    hi: 'साइन इन करें',
+  },
+  registerSuccess: {
+    en: 'Account created successfully. Sign in to continue.',
+    hi: 'खाता सफलतापूर्वक बन गया। आगे बढ़ने के लिए साइन इन करें।',
+  },
+  registerUserExists: {
+    en: 'This User ID is already taken.',
+    hi: 'यह यूजर आईडी पहले से ली गई है।',
+  },
+  registerInvalidRole: {
+    en: 'Please select a valid role.',
+    hi: 'कृपया एक वैध भूमिका चुनें।',
+  },
+
   // Confirmation Dialogs
   confirmYes: {
     en: 'Yes',
@@ -356,6 +414,72 @@ export const MESSAGES: Record<string, MessageSet> = {
   saving: {
     en: 'Saving...',
     hi: 'सेव हो रहा है...',
+  },
+
+  // Resolution Timeline
+  resolutionResolved: {
+    en: 'Resolved',
+    hi: 'हल हुआ',
+  },
+  resolutionHistory: {
+    en: 'Resolution History',
+    hi: 'समाधान इतिहास',
+  },
+  takeAction: {
+    en: 'Take Action',
+    hi: 'कार्रवाई करें',
+  },
+  actionContactedElder: {
+    en: 'Called / messaged the elder',
+    hi: 'बुजुर्ग को कॉल / मैसेज किया',
+  },
+  actionContactedDoctor: {
+    en: 'Contacted the doctor',
+    hi: 'डॉक्टर से संपर्क किया',
+  },
+  actionAdjustedSchedule: {
+    en: 'Adjusted medicine timing',
+    hi: 'दवा का समय बदला',
+  },
+  actionRefilledMedicine: {
+    en: 'Arranged refill / new stock',
+    hi: 'रिफिल / नया स्टॉक मंगवाया',
+  },
+  actionDoseSkippedOk: {
+    en: 'Skipped dose was appropriate',
+    hi: 'खुराक छोड़ना सही था',
+  },
+  actionInProgress: {
+    en: 'Working on it',
+    hi: 'काम कर रहा हूँ',
+  },
+  actionEscalated: {
+    en: 'Escalated to doctor/family',
+    hi: 'डॉक्टर/परिवार को बढ़ाया',
+  },
+  followUpScheduled: {
+    en: 'Follow-up scheduled',
+    hi: 'फॉलो-अप निर्धारित',
+  },
+  resolvedOn: {
+    en: 'Resolved on',
+    hi: 'हल हुआ',
+  },
+  markInProgress: {
+    en: 'Mark In Progress',
+    hi: 'प्रगति में मार्क करें',
+  },
+  escalate: {
+    en: 'Escalate',
+    hi: 'बढ़ाएं',
+  },
+  alertResolved: {
+    en: 'Alert Resolved',
+    hi: 'अलर्ट हल हुआ',
+  },
+  resolvedBy: {
+    en: 'Resolved by',
+    hi: 'हल किया',
   },
 };
 

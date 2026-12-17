@@ -1,5 +1,5 @@
 /**
- * Shared types for Saathi — Elderly Medication Companion
+ * Shared types for Sarthi — Elderly Medication Companion
  * All data is fictional. IDs are strings (readable slugs in memory, UUID in Supabase).
  */
 
@@ -59,7 +59,19 @@ export type AlertLevel = 'info' | 'warning' | 'urgent';
 export type PlanStatus = 'draft' | 'confirmed';
 
 /** AI response source */
-export type AISource = 'gemini' | 'fallback';
+export type AISource = 'gemini' | 'ollama' | 'fallback';
+
+/** Resolution action taken by caregiver */
+export type ResolutionAction =
+  | 'contacted_elder'
+  | 'contacted_doctor'
+  | 'adjusted_schedule'
+  | 'refilled_medicine'
+  | 'dose_skipped_ok'
+  | 'other';
+
+/** Resolution status for an alert */
+export type ResolutionStatus = 'open' | 'in_progress' | 'resolved' | 'escalated';
 
 // ============================================================================
 // Action Types (Barrier Engine Output)
@@ -162,6 +174,19 @@ export interface FastingPlanEntry {
   askDoctor: string; // Question for the doctor
 }
 
+/** Resolution record linked to an alert */
+export interface Resolution {
+  id: string;
+  alertId: string;
+  caregiverId: string;
+  action: ResolutionAction;
+  notes: string; // What was done
+  status: ResolutionStatus;
+  createdAt: string; // ISO string
+  resolvedAt?: string; // ISO string
+  followUpAt?: string; // ISO string for next check-in
+}
+
 export interface Alert {
   id: string;
   elderId: string;
@@ -169,6 +194,8 @@ export interface Alert {
   reason: string; // Explainable text, e.g., "2 skips this week: dizziness after BP tablet"
   createdAt: string; // ISO string
   resolved: boolean;
+  /** Resolution details when resolved */
+  resolution?: Resolution;
 }
 
 // ============================================================================
@@ -223,6 +250,25 @@ export interface ConfirmFastingPlanRequest {
   planId: string;
   elderId: string;
   confirmedBy: string; // Person ID (caregiver/doctor)
+}
+
+export interface ResolveAlertRequest {
+  alertId: string;
+  caregiverId: string;
+  action: ResolutionAction;
+  notes: string;
+  status: ResolutionStatus;
+  followUpAt?: string; // ISO string for next check-in
+}
+
+export interface ResolveAlertResponse {
+  alert: Alert;
+  resolution: Resolution;
+}
+
+export interface ResolutionTimelineResponse {
+  resolutions: Resolution[];
+  alert: Alert;
 }
 
 export interface ElderScheduleResponse {

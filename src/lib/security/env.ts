@@ -1,10 +1,13 @@
 /**
- * Environment Validation — Saathi
+ * Environment Validation — Sarthi
  * Validates all required environment variables at startup.
  * Fails fast with clear messages if config is missing.
  */
 
 export interface EnvConfig {
+  AI_PROVIDER: 'ollama' | 'gemini' | 'auto';
+  OLLAMA_BASE_URL: string;
+  OLLAMA_MODEL?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL: string;
   NEXT_PUBLIC_APP_URL: string;
@@ -16,7 +19,16 @@ let cachedConfig: EnvConfig | null = null;
 export function getEnvConfig(): EnvConfig {
   if (cachedConfig) return cachedConfig;
 
+  const rawProvider = process.env.AI_PROVIDER;
+  const aiProvider: EnvConfig['AI_PROVIDER'] =
+    rawProvider === 'gemini' || rawProvider === 'ollama' || rawProvider === 'auto'
+      ? rawProvider
+      : 'ollama';
+
   const config: EnvConfig = {
+    AI_PROVIDER: aiProvider,
+    OLLAMA_BASE_URL: process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434',
+    OLLAMA_MODEL: process.env.OLLAMA_MODEL,
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
@@ -26,7 +38,7 @@ export function getEnvConfig(): EnvConfig {
   // Validate in production
   if (config.NODE_ENV === 'production') {
     const missing: string[] = [];
-    if (!config.GEMINI_API_KEY) missing.push('GEMINI_API_KEY');
+    if (config.AI_PROVIDER === 'gemini' && !config.GEMINI_API_KEY) missing.push('GEMINI_API_KEY');
     if (!config.NEXT_PUBLIC_APP_URL) missing.push('NEXT_PUBLIC_APP_URL');
 
     if (missing.length > 0) {
@@ -59,4 +71,14 @@ export function isDevelopment(): boolean {
 
 export function isProduction(): boolean {
   return getEnvConfig().NODE_ENV === 'production';
+}
+
+/**
+ * Generate a CSP nonce for inline scripts/styles.
+ * Call once per request and embed in response header + template.
+ */
+export function generateNonce(): string {
+  const array = new Uint8Array(16);
+  crypto.getRandomValues(array);
+  return Array.from(array, b => b.toString(16).padStart(2, '0')).join('');
 }

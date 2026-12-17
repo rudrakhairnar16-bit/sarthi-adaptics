@@ -1,5 +1,5 @@
 /**
- * AI Fallback Implementations — Saathi
+ * AI Fallback Implementations — Sarthi
  * Deterministic fallbacks when Gemini is unavailable or returns invalid output.
  * Every AI feature MUST have a fallback.
  */
@@ -15,6 +15,7 @@ import type {
   Overlap,
   DrugClass,
   AISource,
+  Occasion,
 } from '@/types';
 import type { ClassificationResult, DecisionContext } from '@/lib/barrier/types';
 import { classifyBarrierFallback, getFallbackEmergencyMessage } from '@/lib/barrier/classify.fallback';
@@ -150,14 +151,14 @@ export function buildFastingPlanFallback(
   // Convert the AI input format back to the buildPlan input format
   const planInput = {
     elderId,
-    occasion: occasion as any,
+    occasion: occasion as Occasion,
     date,
     medicines: medicines.map(m => ({
       id: m.id,
       elderId,
       name: m.name,
       activeIngredient: m.name, // fallback
-      drugClass: m.drugClass as any,
+      drugClass: m.drugClass as DrugClass,
       doseText: '',
       times: [],
       withFood: false,

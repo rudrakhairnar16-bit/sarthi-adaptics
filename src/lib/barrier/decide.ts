@@ -1,5 +1,5 @@
 /**
- * Decide Action Logic — Saathi Barrier Engine
+ * Decide Action Logic — Sarthi Barrier Engine
  * Pure function: given a barrier category and context, returns the action to take.
  * No I/O, no side effects — fully testable.
  */

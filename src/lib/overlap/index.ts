@@ -1,5 +1,5 @@
 /**
- * Overlap Checker Barrel Export — Saathi
+ * Overlap Checker Barrel Export — Sarthi
  */
 
 export * from './checker';

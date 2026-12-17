@@ -1,14 +1,15 @@
 /**
- * Elder Medicines Page — Saathi
- * Big Taken/Skipped buttons, undo, read-aloud
+ * Elder Medicines Page — Sarthi
+ * Big Taken/Skipped buttons, undo, read-aloud, resolution status
  */
 
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BigButton } from '@/components/ui';
+import { BigButton, Skeleton, EmptyState, Breadcrumb } from '@/components/ui';
 import { useElderContext } from '../layout';
 import { getMessage, getAllMessages } from '@/lib/messages';
+import { csrfHeaders } from '@/lib/security/csrfClient';
 
 interface DoseEvent {
   id: string;
@@ -19,6 +20,13 @@ interface DoseEvent {
   withFood: boolean;
   status: 'pending' | 'taken' | 'skipped';
   actedAt?: string;
+  /** Resolution status for skipped doses */
+  resolution?: {
+    status: 'open' | 'in_progress' | 'resolved' | 'escalated';
+    action: string;
+    notes: string;
+    caregiverName?: string;
+  };
 }
 
 export default function ElderMedicines() {
@@ -39,12 +47,19 @@ export default function ElderMedicines() {
           throw new Error('Failed to fetch');
         }
       } catch {
-        // Mock data for demo
+        // Mock data for demo with resolution status
         setDoses([
           { id: '1', medicineId: 'm1', medicineName: 'Glycomet 500', doseText: '500 mg', time: '08:00', withFood: true, status: 'taken', actedAt: new Date().toISOString() },
           { id: '2', medicineId: 'm2', medicineName: 'Telma 40', doseText: '40 mg', time: '08:00', withFood: false, status: 'taken', actedAt: new Date().toISOString() },
           { id: '3', medicineId: 'm3', medicineName: 'Ecosprin 75', doseText: '75 mg', time: '20:00', withFood: true, status: 'pending' },
-          { id: '4', medicineId: 'm4', medicineName: 'Paracetamol 500', doseText: '500 mg', time: '14:00', withFood: true, status: 'pending' },
+          { id: '4', medicineId: 'm4', medicineName: 'Paracetamol 500', doseText: '500 mg', time: '14:00', withFood: true, status: 'skipped', actedAt: new Date(Date.now() - 3600000).toISOString(),
+            resolution: {
+              status: 'resolved',
+              action: 'contacted_elder',
+              notes: 'Called to remind about chai routine',
+              caregiverName: 'Rahul'
+            }
+          },
         ]);
       } finally {
         setLoading(false);
@@ -59,7 +74,7 @@ export default function ElderMedicines() {
     try {
       await fetch(`/api/dose/skip`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...csrfHeaders() },
         body: JSON.stringify({ doseEventId: doseId, elderId: 'elder1', text: 'taken', language }),
       });
     } catch {}
@@ -84,20 +99,49 @@ export default function ElderMedicines() {
     }
   };
 
+  const getResolutionLabel = (resolution: DoseEvent['resolution'], lang: 'en' | 'hi') => {
+    if (!resolution) return null;
+    const labels: Record<string, { en: string; hi: string }> = {
+      open: { en: 'Being looked into', hi: 'देखा जा रहा है' },
+      in_progress: { en: 'In progress', hi: 'प्रगति में' },
+      resolved: { en: 'Resolved', hi: 'हल हुआ' },
+      escalated: { en: 'Escalated', hi: 'बढ़ाया गया' },
+    };
+    return labels[resolution.status]?.[lang] || resolution.status;
+  };
+
+  const getResolutionColor = (status: NonNullable<DoseEvent['resolution']>['status']) => {
+    switch (status) {
+      case 'resolved': return 'text-green-700 bg-green-50 border-green-200';
+      case 'in_progress': return 'text-yellow-700 bg-yellow-50 border-yellow-200';
+      case 'escalated': return 'text-red-700 bg-red-50 border-red-200';
+      default: return 'text-blue-700 bg-blue-50 border-blue-200';
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-4">
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-[var(--color-brand-primary)] border-t-transparent" />
-        <p className="text-[var(--color-text-secondary)]">Loading medicines...</p>
+        <Skeleton className="w-12 h-12 rounded-full" height={48} width={48} />
+        <p className="text-[var(--color-text-secondary)]">
+          {getMessage('loading', language)}
+        </p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6 max-w-xl mx-auto w-full">
+      <Breadcrumb
+        items={[
+          { label: 'Home', labelHi: 'होम', href: '/elder' },
+          { label: 'My Medicines', labelHi: 'मेरी दवाएं', href: '/elder/medicines' },
+        ]}
+        language={language}
+      />
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
-          {getMessage('languageEnglish', language) === 'English' ? 'My Medicines' : 'मेरी दवाएं'}
+          {language === 'en' ? 'My Medicines' : 'मेरी दवाएं'}
         </h1>
         <button
           onClick={() => speakText(
@@ -138,6 +182,17 @@ export default function ElderMedicines() {
                     {dose.status === 'taken' ? 'Taken' : 'Skipped'} at {new Date(dose.actedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 )}
+
+                {/* Resolution Status for skipped doses */}
+                {dose.status === 'skipped' && dose.resolution && (
+                  <div className={`mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium border ${getResolutionColor(dose.resolution.status)}`}>
+                    <span>🛡️</span>
+                    <span>{getResolutionLabel(dose.resolution, language)}</span>
+                    {dose.resolution.caregiverName && (
+                      <span className="text-[var(--color-text-muted)]">by {dose.resolution.caregiverName}</span>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col gap-2">
@@ -150,7 +205,7 @@ export default function ElderMedicines() {
                       icon={<span>✅</span>}
                       className="w-full"
                     >
-                      {getMessage('languageEnglish', language) === 'English' ? 'Taken' : 'ली'}
+                      {language === 'en' ? 'Taken' : 'ली'}
                     </BigButton>
                     <BigButton
                       size="default"
@@ -159,7 +214,7 @@ export default function ElderMedicines() {
                       icon={<span>⏭️</span>}
                       className="w-full"
                     >
-                      {getMessage('languageEnglish', language) === 'English' ? 'Skipped' : 'छूटी'}
+                      {language === 'en' ? 'Skipped' : 'छूटी'}
                     </BigButton>
                   </>
                 ) : (
@@ -179,11 +234,19 @@ export default function ElderMedicines() {
         ))}
 
         {doses.length === 0 && (
-          <div className="card p-8 text-center">
-            <p className="text-[var(--color-text-secondary)]">
-              {getMessage('noDosesToday', language)}
-            </p>
-          </div>
+          <EmptyState
+            illustration="💊"
+            title="No medicines scheduled for today."
+            titleHi="आज के लिए कोई दवा निर्धारित नहीं है।"
+            description="You're all set — no doses due right now."
+            descriptionHi="आप सब ठीक हैं — अभी कोई खुराक देय नहीं है।"
+            action={{
+              label: 'View All Medicines',
+              labelHi: 'सभी दवाएं देखें',
+              onClick: () => {},
+            }}
+            language={language}
+          />
         )}
       </div>
 

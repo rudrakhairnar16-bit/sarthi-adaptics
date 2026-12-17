@@ -1,5 +1,5 @@
 /**
- * Fasting Planner Barrel Export — Saathi
+ * Fasting Planner Barrel Export — Sarthi
  */
 
 export * from './rules';

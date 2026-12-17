@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { getRepository } from '@/lib/db';
 import { enhanceFastingPlan } from '@/lib/ai';
 import { buildFastingPlan } from '@/lib/fasting/buildPlan';
-import { getClientIP } from '@/lib/security';
+import { getClientIP, aiRateLimiterCheck } from '@/lib/security';
 import { getMessage } from '@/lib/messages';
 
 const FastingPlanSchema = z.object({
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   try {
     // Rate limit
     const ip = getClientIP(request);
-    const { allowed, retryAfter } = (await import('@/lib/security')).aiRateLimiterCheck(ip);
+    const { allowed, retryAfter } = await aiRateLimiterCheck(ip);
     if (!allowed) {
       return NextResponse.json(
         {

@@ -1,5 +1,5 @@
 /**
- * BigButton — Saathi UI Component
+ * BigButton — Sarthi UI Component
  * Accessible, large touch target (min 64px), with icon + label
  */
 

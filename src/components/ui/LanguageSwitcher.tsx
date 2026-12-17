@@ -1,5 +1,5 @@
 /**
- * LanguageSwitcher — Saathi UI Component
+ * LanguageSwitcher — Sarthi UI Component
  * Language selector with native names
  */
 
@@ -15,7 +15,7 @@ const LANGUAGES: Record<Language, { native: string; english: string }> = {
   hi: { native: 'हिन्दी', english: 'Hindi' },
 };
 
-const STORAGE_KEY = 'saathi_language';
+const STORAGE_KEY = 'sarthi_language';
 
 export function LanguageSwitcher({
   language,
@@ -27,7 +27,7 @@ export function LanguageSwitcher({
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const timer = setTimeout(() => setMounted(true), 0);
     // Load from localStorage on first mount if not provided
     try {
       const stored = localStorage.getItem(STORAGE_KEY) as Language | null;
@@ -37,6 +37,7 @@ export function LanguageSwitcher({
     } catch {
       // ignore
     }
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {

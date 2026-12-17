@@ -1,6 +1,6 @@
 /**
- * Elder Home Page — Saathi
- * 3 big buttons: Take Medicine, Talk to Saathi, I Need Help
+ * Elder Home Page — Sarthi
+ * 3 big buttons: Take Medicine, Talk to Sarthi, I Need Help
  */
 
 'use client';
@@ -10,10 +10,12 @@ import Link from 'next/link';
 import { BigButton } from '@/components/ui';
 import { useElderContext } from './layout';
 import { getMessage, getAllMessages } from '@/lib/messages';
+import type { Resolution } from '@/types';
 
 export default function ElderHome() {
   const { language } = useElderContext();
   const [doses, setDoses] = useState<Array<{ id: string; medicineName: string; time: string; status: string }>>([]);
+  const [alerts, setAlerts] = useState<Array<{ id: string; level: string; reason: string; createdAt: string; resolved: boolean; resolution?: Resolution }>>([]);
   const [loading, setLoading] = useState(true);
   const messages = getAllMessages(language);
 
@@ -41,6 +43,22 @@ export default function ElderHome() {
     fetchDoses();
   }, []);
 
+  // Fetch alerts so elder sees caregiver resolutions
+  useEffect(() => {
+    async function fetchAlerts() {
+      try {
+        const res = await fetch('/api/elder/elder1/alerts?unresolved=true');
+        if (res.ok) {
+          const data = await res.json();
+          setAlerts(data.alerts || []);
+        }
+      } catch {
+        // Silent fallback — alerts are a nice-to-have, not critical
+      }
+    }
+    fetchAlerts();
+  }, []);
+
   const pendingCount = doses.filter(d => d.status === 'pending').length;
   const takenCount = doses.filter(d => d.status === 'taken').length;
   const totalCount = doses.length;
@@ -54,10 +72,32 @@ export default function ElderHome() {
         </h2>
         <p className="text-[var(--color-text-secondary)]">
           {pendingCount > 0
-            ? getMessage('doseSkipped', language).replace('Medicine marked as skipped. Let\'s understand why.', `${pendingCount} medicine${pendingCount > 1 ? 's' : ''} due now`)
+            ? getMessage('doseSkipped', language).replace("Medicine marked as skipped. Let's understand why.", `${pendingCount} medicine${pendingCount > 1 ? 's' : ''} due now`)
             : getMessage('allDosesTaken', language)}
         </p>
       </section>
+
+      {/* Caregiver Resolutions */}
+      {alerts.length > 0 && (
+        <section className="card p-4 border-4 border-green-500 bg-green-50 dark:bg-green-900/20" aria-labelledby="resolutions-heading">
+          <h3 id="resolutions-heading" className="text-lg font-bold mb-3 text-green-800 dark:text-green-200 flex items-center gap-2">
+            <span aria-hidden="true">✅</span>
+            {language === 'en' ? 'Your Caregiver Has Responded' : 'आपके देखभाल करने वाले ने जवाब दिया है'}
+          </h3>
+          <div className="space-y-3">
+            {alerts.map(alert => (
+              <div key={alert.id} className="p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border-light)]">
+                <p className="text-[var(--color-text-primary)] text-sm">{alert.reason}</p>
+                {alert.resolution && (
+                  <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                    {getMessage('resolvedBy', language)}: {alert.resolution.action} — {alert.resolution.notes}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Three Big Buttons */}
       <section aria-labelledby="actions-heading" className="space-y-4">
@@ -81,7 +121,7 @@ export default function ElderHome() {
             fullWidth
             icon={<span style={{ fontSize: '1.8em' }}>💬</span>}
           >
-            {getMessage('languageEnglish', language) === 'English' ? 'Talk to Saathi' : 'साथी से बात करें'}
+            {getMessage('languageEnglish', language) === 'English' ? 'Talk to Sarthi' : 'साथी से बात करें'}
           </BigButton>
         </Link>
 
@@ -102,7 +142,7 @@ export default function ElderHome() {
         <section className="card p-4" aria-labelledby="medicines-heading">
           <h3 id="medicines-heading" className="text-lg font-bold mb-3 text-[var(--color-text-primary)] flex items-center gap-2">
             <span aria-hidden="true">📋</span>
-            Today's Medicines ({takenCount}/{totalCount} taken)
+            Today&rsquo;s Medicines ({takenCount}/{totalCount} taken)
           </h3>
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {doses.slice(0, 4).map(dose => (

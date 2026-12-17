@@ -1,5 +1,5 @@
 /**
- * Global Type Declarations — Saathi
+ * Global Type Declarations — Sarthi
  * Browser APIs and environment types
  */
 
