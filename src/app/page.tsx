@@ -155,14 +155,14 @@ function Hero({ lang }: { lang: Language }) {
       <div className="container mx-auto w-full">
         <motion.div
           className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-12 lg:gap-16"
-          initial={{ opacity: 0, y: 40 }}
+         
           whileInView={{ opacity: 1, y: 0, transition: { duration: 0.8 } }}
           viewport={{ once: true }}
         >
           <div className="lg:w-1/2 text-center lg:text-left">
             <motion.p
               className="text-sm text-[var(--color-text-muted)] mb-6 tracking-wide font-medium"
-              initial={{ opacity: 0, y: 20 }}
+             
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
@@ -171,7 +171,7 @@ function Hero({ lang }: { lang: Language }) {
 
             <motion.h1
               className="font-display font-medium leading-[1.05] mb-8 text-[var(--color-text-primary)] text-3xl lg:text-4xl xl:text-5xl tracking-tight"
-              initial={{ opacity: 0, y: 40 }}
+             
               whileInView={{ opacity: 1, y: 0, transition: { duration: 0.8 } }}
               viewport={{ once: true }}
             >
@@ -182,7 +182,7 @@ function Hero({ lang }: { lang: Language }) {
 
             <motion.p
               className="text-lg lg:text-xl text-[var(--color-text-secondary)] mb-12 max-w-xl lg:max-w-none leading-relaxed"
-              initial={{ opacity: 0, y: 20 }}
+             
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
               dangerouslySetInnerHTML={{ __html: c.heroSubtitle }}
@@ -190,7 +190,7 @@ function Hero({ lang }: { lang: Language }) {
 
             <motion.div
               className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center"
-              initial={{ opacity: 0, y: 20 }}
+             
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
             >
@@ -213,7 +213,7 @@ function Hero({ lang }: { lang: Language }) {
 
             <motion.div
               className="mt-12 flex flex-wrap justify-center lg:justify-start gap-x-8 gap-y-3 text-sm text-[var(--color-text-muted)]"
-              initial={{ opacity: 0, y: 20 }}
+             
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
             >
@@ -228,7 +228,7 @@ function Hero({ lang }: { lang: Language }) {
           <div className="lg:w-1/2 flex justify-center lg:justify-end mt-8 lg:mt-0">
             <motion.div
               className="relative w-full max-w-md"
-              initial={{ opacity: 0, x: 40 }}
+             
               whileInView={{ opacity: 1, x: 0, transition: { duration: 0.8 } }}
               viewport={{ once: true }}
             >
@@ -263,7 +263,7 @@ function Hero({ lang }: { lang: Language }) {
                     <motion.div
                       key={i}
                       className="bg-[var(--color-bg-secondary)] border border-[var(--color-border-light)] rounded-[12px] p-4" role="listitem"
-                      initial={{ opacity: 0, y: 20 }}
+                     
                       whileInView={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.1 * i }}
                       animate={med.name === 'Telma 40' ? { scale: [1, 1.02, 1], transition: { duration: 3, repeat: Infinity, ease: 'easeInOut' } } : undefined}
@@ -368,7 +368,7 @@ function ProblemSection({ lang }: { lang: Language }) {
       <div className="container mx-auto max-w-5xl">
         <motion.div
           className="text-center lg:text-left max-w-2xl mx-auto lg:mx-0 mb-16"
-          initial={{ opacity: 0, y: 30 }}
+         
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
@@ -377,7 +377,7 @@ function ProblemSection({ lang }: { lang: Language }) {
           </h2>
           <motion.p
             className="text-lg lg:text-xl text-[var(--color-text-secondary)] leading-relaxed"
-            initial={{ opacity: 0, y: 20 }}
+           
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             dangerouslySetInnerHTML={{ __html: `<strong>87% of missed doses</strong> aren’t about forgetting — they’re about barriers alarms can’t see.` }}
@@ -386,7 +386,7 @@ function ProblemSection({ lang }: { lang: Language }) {
 
         <motion.div
           className="grid md:grid-cols-2 gap-6"
-          initial={{ opacity: 0 }}
+         
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
         >
@@ -394,7 +394,7 @@ function ProblemSection({ lang }: { lang: Language }) {
             <motion.div
               key={i}
               className={`bg-[var(--color-bg-primary)] border border-[var(--color-border-light)] rounded-[16px] p-6 group hover:border-[var(--color-border-medium)] transition-colors duration-300 border-l-4 border-l-[var(--color-${b.color})]`}
-              initial={{ opacity: 0, y: 30 }}
+             
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 * i }}
             >
@@ -471,7 +471,7 @@ function SolutionSection({ lang }: { lang: Language }) {
       <div className="container mx-auto max-w-5xl">
         <motion.div
           className="text-center lg:text-left max-w-2xl mx-auto lg:mx-0 mb-16"
-          initial={{ opacity: 0, y: 30 }}
+         
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
@@ -480,7 +480,7 @@ function SolutionSection({ lang }: { lang: Language }) {
           </h2>
           <motion.p
             className="text-lg lg:text-xl text-[var(--color-text-secondary)] leading-relaxed"
-            initial={{ opacity: 0, y: 20 }}
+           
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
@@ -490,7 +490,7 @@ function SolutionSection({ lang }: { lang: Language }) {
 
         <motion.div
           className="grid md:grid-cols-3 gap-6"
-          initial={{ opacity: 0 }}
+         
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
         >
@@ -498,7 +498,7 @@ function SolutionSection({ lang }: { lang: Language }) {
             <motion.div
               key={i}
               className="bg-[var(--color-bg-primary)] border border-[var(--color-border-light)] rounded-[16px] p-6"
-              initial={{ opacity: 0, y: 30 }}
+             
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 * i }}
             >
@@ -539,7 +539,7 @@ function SolutionSection({ lang }: { lang: Language }) {
 
         <motion.div
           className="mt-16 p-8 bg-[var(--color-bg-secondary)] border border-[var(--color-border-light)] rounded-[16px]"
-          initial={{ opacity: 0, y: 30 }}
+         
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
@@ -548,7 +548,7 @@ function SolutionSection({ lang }: { lang: Language }) {
           </h3>
           <motion.div
             className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8 relative"
-            initial={{ opacity: 0 }}
+           
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
           >
@@ -557,7 +557,7 @@ function SolutionSection({ lang }: { lang: Language }) {
               <motion.div
                 key={`line-${i}`}
                 className="absolute top-[42px] left-1/2 w-[calc(50%-3rem)] h-1 bg-[var(--color-border-light)] lg:block hidden"
-                initial={{ width: 0 }}
+               
                 whileInView={{ width: 'calc(50% - 3rem)', transition: { duration: 0.6, delay: 0.1 * i } }}
                 aria-hidden="true"
               />
@@ -566,7 +566,7 @@ function SolutionSection({ lang }: { lang: Language }) {
               <motion.div
                 key={i}
                 className="flex flex-col items-center gap-3 flex-1 text-center relative z-10"
-                initial={{ opacity: 0, y: 30 }}
+               
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * i }}
               >
@@ -580,7 +580,7 @@ function SolutionSection({ lang }: { lang: Language }) {
           </motion.div>
           <motion.p
             className="text-center text-[var(--color-text-secondary)] mt-8 max-w-2xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
+           
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
             dangerouslySetInnerHTML={{ __html: `<strong>${c.loopSubtitle.split('.')[0]}</strong>. ${c.loopSubtitle.split('.').slice(1).join('.')}` }}
@@ -641,7 +641,7 @@ function AccessibilitySection({ lang }: { lang: Language }) {
       <div className="container mx-auto max-w-3xl">
         <motion.div
           className="text-center lg:text-left max-w-2xl mx-auto lg:mx-0 mb-16"
-          initial={{ opacity: 0, y: 30 }}
+         
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
@@ -650,7 +650,7 @@ function AccessibilitySection({ lang }: { lang: Language }) {
           </h2>
           <motion.p
             className="text-lg lg:text-xl text-[var(--color-text-secondary)] leading-relaxed"
-            initial={{ opacity: 0, y: 20 }}
+           
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             dangerouslySetInnerHTML={{ __html: c.a11yIntro }}
@@ -659,7 +659,7 @@ function AccessibilitySection({ lang }: { lang: Language }) {
 
         <motion.div
           className="grid md:grid-cols-2 gap-6"
-          initial={{ opacity: 0 }}
+         
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
         >
@@ -667,7 +667,7 @@ function AccessibilitySection({ lang }: { lang: Language }) {
             <motion.div
               key={i}
               className="bg-[var(--color-bg-primary)] border border-[var(--color-border-light)] rounded-[16px] p-6"
-              initial={{ opacity: 0, y: 30 }}
+             
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 * i }}
             >
@@ -694,7 +694,7 @@ function CtaSection({ lang }: { lang: Language }) {
     <section className="py-20 lg:py-28 px-4 bg-[var(--color-bg-secondary)]" aria-labelledby="demo-heading">
       <div className="container mx-auto max-w-2xl text-center">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+         
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
@@ -703,7 +703,7 @@ function CtaSection({ lang }: { lang: Language }) {
           </h2>
           <motion.p
             className="text-[var(--color-text-secondary)] mb-10 leading-relaxed"
-            initial={{ opacity: 0, y: 20 }}
+           
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
@@ -714,7 +714,7 @@ function CtaSection({ lang }: { lang: Language }) {
 
         <motion.div
           className="grid md:grid-cols-2 gap-4 mb-10"
-          initial={{ opacity: 0 }}
+         
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
         >
@@ -730,7 +730,7 @@ function CtaSection({ lang }: { lang: Language }) {
 
         <motion.div
           className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-          initial={{ opacity: 0, y: 30 }}
+         
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
