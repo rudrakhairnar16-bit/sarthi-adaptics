@@ -1,28 +1,28 @@
-# Saathi — Catalyst Solo AI Hackathon Submission Checklist
+# Sarthi — Adaptics Open Innovation Hackathon Submission Checklist
 
-**Project:** Saathi — Elderly Medication Companion  
-**Repository:** https://github.com/rudrakhairnar16-bit/saathi  
-**Production URL:** https://1-xi-swart.vercel.app  
-**Hackathon:** Catalyst Solo AI Hackathon (Makers Need More × Google for Developers × Hack2Skill)  
-**Submission Date:** 2026-11-15
+**Project:** Sarthi — Elderly Medication Companion  
+**Repository:** https://github.com/rudrakhairnar16-bit/sarthi-adaptics  
+**Production URL:** https://saathi-adaptics-full.vercel.app  
+**Hackathon:** Adaptics Open Innovation Hackathon  
+**Submission Date:** 2026-12-17
 
 ---
 
-## 1. Required Form Fields (Catalyst Solo AI Hackathon)
+## 1. Required Form Fields (Adaptics Open Innovation Hackathon)
 
 | Field | Value | Status |
 |-------|-------|--------|
-| **Project Name** | Saathi | ✅ |
-| **Tagline** | Reminders solve forgetting. Saathi solves all the reasons elders miss medicines. | ✅ |
+| **Project Name** | Sarthi | ✅ |
+| **Tagline** | "From Missed Dose to Resolved Barrier" — Sarthi solves all the reasons elders miss medicines, not just forgetting. | ✅ |
 | **Team Name** | rudrakhairnar16-bit | ✅ |
 | **Team Members** | Rudra Khairnar (Solo) | ✅ |
 | **Problem Statement** | Elderly patients miss medications due to 7 distinct barriers (forgot, side effects, cost, confusion, fasting, no symptoms, access). Existing apps only provide alarms — they don't understand *why* doses are missed or adapt accordingly. | ✅ |
 | **Solution Summary** | Saathi is an AI-powered medication companion that: (1) Classifies skip reasons via voice/text/tap into 7 barrier categories and takes cause-specific action; (2) Converts doctor visits into simple notes + draft medicines + overlap warnings; (3) Plans medicines around fasting days (Ekadashi, Navratri, Roza, Paryushan, Karva Chauth) with per-medicine guidance. Built accessibility-first for low-tech elders (Hindi/English, 20px+ text, 64px taps, AAA contrast, read-aloud, SOS button). | ✅ |
 | **Tech Stack** | Next.js 16, React 19, TypeScript, Tailwind CSS v4, Google Gemini API, Supabase (Postgres), Vitest, Zod 4 | ✅ |
 | **AI/ML Usage** | Google Gemini 2.5 Flash for: (a) Doctor note → structured extraction (5-line summary + draft medicines); (b) Fasting planner → per-medicine timing guidance + doctor questions; (c) Barrier classification → voice/text → 7 categories. All AI outputs are drafts requiring human confirmation. Deterministic fallbacks work offline without API key. | ✅ |
-| **Demo Video URL** | https://drive.google.com/file/d/1exPcMNaulomFE8BIwu4sv5H4Uy0kO_EZ/view?usp=sharing | ✅ |
-| **Repository URL** | https://github.com/rudrakhairnar16-bit/saathi | ✅ |
-| **Deployed URL** | https://1-xi-swart.vercel.app | ✅ |
+| **Demo Video URL** | `sarthi-demo.webm` (in repository root — 90-second demo covering all flows) | ✅ |
+| **Repo URL** | https://github.com/rudrakhairnar16-bit/sarthi-adaptics | ✅ |
+| **Deployed URL** | https://saathi-adaptics-full.vercel.app | ✅ |
 | **License** | MIT | ✅ |
 | **Category** | AI for Social Good / Healthcare / Accessibility | ✅ |
 
@@ -30,18 +30,17 @@
 
 ## 2. Demo Video Link
 
-**Video URL:** https://drive.google.com/file/d/1exPcMNaulomFE8BIwu4sv5H4Uy0kO_EZ/view?usp=sharing
-
-**Status:** ✅ Uploaded (90-second demo covering all 4 flows)
+**Video File:** `sarthi-demo.webm` (repository root)  
+**Status:** ✅ Recorded (90-second demo covering all 4 flows)
 
 **Coverage:**
-- Elder Home → Medicines → Why Skipped (voice) → Hindi response
+- Elder Home → Medicines → Why Skipped (voice/tap) → Hindi response
 - Caregiver Dashboard: Adherence, barrier breakdown, alerts
-- Doctor Note: Paste → 5 lines + draft medicines + overlaps
-- Fasting Planner: Navratri → Per-medicine guidance with ask_doctor flags
+- Caregiver Resolution: Contacted Elder → Mark Handled → Barrier resolved
+- Back to Elder View: Caregiver response visible
 - Accessibility: Text size A/A+/A++, High contrast, Language switch
 
-**Platform:** Google Drive (viewable link)
+**Platform:** Local WebM file in repository root (commit alongside code)
 
 ---
 
@@ -60,7 +59,7 @@
 | **Linting** | ESLint | 9.x | Code quality |
 | **Formatting** | Prettier | 3.10.1 | Consistent formatting |
 | **Date/Time** | date-fns | 4.4.0 | Fasting calendar, scheduling |
-| **IDs** | uuid | 14.0.3 | Unique identifiers |
+| **Motion** | Framer Motion | ^12 | Cinematic landing page scroll animations |
 
 ---
 
@@ -141,16 +140,17 @@
 
 | Date | Milestone | Status |
 |------|-----------|--------|
-| **2026-11-10** | Project kickoff | ✅ Done |
-| **2026-11-12** | Core features complete (Barrier Engine, Memory Bridge, Fasting Planner) | ✅ Done |
-| **2026-11-13** | Accessibility implementation (AAA, read-aloud, voice, SOS) | ✅ Done |
-| **2026-11-14** | Production deploy to Vercel + Supabase integration | ✅ Done |
-| **2026-11-15** | 10-user simulation testing | ✅ Done |
-| **2026-11-15** | Major fixes applied (voice fallback, text size discoverability) | ✅ Done |
-| **2026-11-15** | **Create submission artifacts (this file + submit.sh)** | 🔄 In Progress |
-| **2026-11-15** | Record demo video | ⏳ PENDING |
-| **2026-11-15** | Capture screenshots | ⏳ PENDING |
-| **2026-11-15** | Final verification & submit | ⏳ PENDING |
+| **2026-12-10** | Project kickoff | ✅ Done |
+| **2026-12-12** | Core features complete (Barrier Engine, Memory Bridge, Fasting Planner) | ✅ Done |
+| **2026-12-13** | Accessibility implementation (AAA, read-aloud, voice, SOS) | ✅ Done |
+| **2026-12-14** | Production deploy to Vercel + Supabase integration | ✅ Done |
+| **2026-12-15** | 10-user simulation testing | ✅ Done |
+| **2026-12-15** | Major fixes applied (voice fallback, text size discoverability) | ✅ Done |
+| **2026-12-16** | Rebrand Saathi → Sarthi across all files | ✅ Done |
+| **2026-12-16** | Cinematic motion landing page (Framer Motion) | ✅ Done |
+| **2026-12-17** | Caregiver Resolution Timeline end-to-end | ✅ Done |
+| **2026-12-17** | Demo video recorded (`sarthi-demo.webm`) | ✅ Done |
+| **2026-12-17** | Create submission artifacts (this file + REQUIREMENTS.md) | 🔄 In Progress |
 | **Hackathon Deadline** | Submit before cutoff | ⏳ PENDING |
 
 ---
@@ -162,8 +162,8 @@ Run `./scripts/submit.sh` to validate all requirements automatically.
 ### Manual Verification
 
 #### Repository & Deployment
-- [ ] Repository is public: https://github.com/rudrakhairnar16-bit/saathi
-- [ ] Production URL works: https://1-xi-swart.vercel.app
+- [ ] Repository is public: https://github.com/rudrakhairnar16-bit/sarthi-adaptics
+- [ ] Production URL works: https://saathi-adaptics-full.vercel.app
 - [ ] All elder routes accessible: `/elder`, `/elder/why-skipped`, `/elder/doctor-note`, `/elder/vrat-plan`
 - [ ] Caregiver dashboard accessible: `/caregiver`
 - [ ] API routes respond: `/api/dose/skip`, `/api/doctor/note`, `/api/fasting/plan`, `/api/elder/[id]/schedule`, `/api/elder/[id]/alerts`

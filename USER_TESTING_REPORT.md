@@ -1,7 +1,7 @@
 # 10-User Testing Report — Saathi
 
 **Date:** 2026-11-15  
-**App Version:** Production (https://1-xi-swart.vercel.app)  
+**App Version:** Production (https://saathi-adaptics-full.vercel.app)  
 **Test Method:** Structured simulation with 10 diverse personas
 
 ---
@@ -67,7 +67,7 @@
 - Added visual fallback prompt on recognition error: "Voice not recognized — No problem, tap a reason button below instead" (Hindi: "आवाज़ नहीं पहचानी गई — कोई बात नहीं, नीचे दिए बटन दबाकर कारण चुनें")
 - Auto-dismiss after 8 seconds
 - Dismissed when user taps a reason card
-- Tested in production: https://1-xi-swart.vercel.app/elder/why-skipped
+- Tested in production: https://saathi-adaptics-full.vercel.app/elder/why-skipped
 
 ### 2. Text Size Toggle Not Discoverable — **FIXED**
 **User affected:** Geeta Bai (73, low tech)  
@@ -77,7 +77,7 @@
 **Fix Applied:**
 - Label "Text Size:" now always visible (removed `hidden sm:block`)
 - Added tooltips: 'Normal text size', 'Larger text', 'Largest text' (Hindi: 'सामान्य आकार', 'बड़ा टेक्स्ट', 'सबसे बड़ा टेक्स्ट')
-- Tested in production: https://1-xi-swart.vercel.app/elder
+- Tested in production: https://saathi-adaptics-full.vercel.app/elder
 
 ---
 

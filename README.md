@@ -6,7 +6,7 @@
 🎨 **Video Style:** Colored-Pencil Science Illustration (lemo-opuscar) — see `TREATMENT.md`  
 📝 **LinkedIn Post:** https://lnkd.in/p/dkGv-4a9
 
-Sarthi is an elderly-care medication companion for the **Catalyst Solo AI Hackathon** that goes beyond simple alarms by:
+Sarthi is an elderly-care medication companion for the **Adaptics Open Innovation Hackathon** that goes beyond simple alarms by:
 - 🧠 **Kyun Chhoda?** — Understanding *why* a dose was missed (7 barrier categories) and taking cause-specific action
 - 🩺 **Doctor Ki Baat** — Converting doctor visits into simple notes, draft medicines, and overlap warnings
 - 🕌 **Vrat-Roza-Tyohar Planner** — Planning medicines around fasting days (Ekadashi, Navratri, Roza, Paryushan, Karva Chauth)
@@ -60,7 +60,7 @@ flowchart LR
 
 ```bash
 # Clone and install
-git clone https://github.com/rudrakhairnar16-bit/saathi.git
+git clone https://github.com/rudrakhairnar16-bit/sarthi-adaptics.git
 cd saathi
 npm install
 
@@ -203,7 +203,7 @@ MIT — See [LICENSE](LICENSE) for details.
 
 ## 🙏 Acknowledgments
 
-- Built for **Catalyst Solo AI Hackathon** (Makers Need More × Google for Developers × Hack2Skill)
+- Built for **Adaptics Open Innovation Hackathon**
 - Inspired by real elders: Kamla Ben (72, Vadodara), Rahul (40, son), Dr. Mehta
 - Uses **Google Gemini** for language understanding
 - Accessibility guided by **WCAG 2.1 AAA** and **Atkinson Hyperlegible** font

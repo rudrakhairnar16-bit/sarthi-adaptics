@@ -170,7 +170,7 @@ function Hero({ lang }: { lang: Language }) {
             </motion.p>
 
             <motion.h1
-              className="font-display font-medium leading-[1.05] mb-8 text-[var(--color-text-primary)] text-4xl lg:text-5xl xl:text-6xl tracking-tight"
+              className="font-display font-medium leading-[1.05] mb-8 text-[var(--color-text-primary)] text-3xl lg:text-4xl xl:text-5xl tracking-tight"
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0, transition: { duration: 0.8 } }}
               viewport={{ once: true }}
@@ -266,6 +266,7 @@ function Hero({ lang }: { lang: Language }) {
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.1 * i }}
+                      animate={med.name === 'Telma 40' ? { scale: [1, 1.02, 1], transition: { duration: 3, repeat: Infinity, ease: 'easeInOut' } } : undefined}
                     >
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div className="flex-1 min-w-0">
@@ -392,7 +393,7 @@ function ProblemSection({ lang }: { lang: Language }) {
           {barriers.map((b, i) => (
             <motion.div
               key={i}
-              className="bg-[var(--color-bg-primary)] border border-[var(--color-border-light)] rounded-[16px] p-6 group hover:border-[var(--color-border-medium)] transition-colors duration-300"
+              className={`bg-[var(--color-bg-primary)] border border-[var(--color-border-light)] rounded-[16px] p-6 group hover:border-[var(--color-border-medium)] transition-colors duration-300 border-l-4 border-l-[var(--color-${b.color})]`}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 * i }}
@@ -546,23 +547,30 @@ function SolutionSection({ lang }: { lang: Language }) {
             {c.loopTitle}
           </h3>
           <motion.div
-            className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8"
+            className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8 relative"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
           >
+            {/* Connecting lines between steps */}
+            {c.loopSteps.slice(0, 4).map((_, i) => (
+              <motion.div
+                key={`line-${i}`}
+                className="absolute top-[42px] left-1/2 w-[calc(50%-3rem)] h-1 bg-[var(--color-border-light)] lg:block hidden"
+                initial={{ width: 0 }}
+                whileInView={{ width: 'calc(50% - 3rem)', transition: { duration: 0.6, delay: 0.1 * i } }}
+                aria-hidden="true"
+              />
+            ))}
             {c.loopSteps.map((step, i) => (
               <motion.div
                 key={i}
-                className="flex flex-col items-center gap-3 flex-1 text-center relative"
+                className="flex flex-col items-center gap-3 flex-1 text-center relative z-10"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * i }}
               >
-                {i < 4 && (
-                  <div className="absolute top-[30px] left-1/2 w-full h-0.5 bg-[var(--color-border-light)] lg:block hidden" aria-hidden="true" />
-                )}
-                <div className="w-12 h-12 rounded-full bg-[var(--color-bg-primary)] border border-[var(--color-border-light)] flex items-center justify-center relative z-10" aria-hidden="true">
+                <div className="w-12 h-12 rounded-full bg-[var(--color-bg-primary)] border border-[var(--color-border-light)] flex items-center justify-center relative" aria-hidden="true">
                   <span className="text-sm font-medium text-[var(--color-brand-primary)]">{i + 1}</span>
                 </div>
                 <div className="font-medium text-[var(--color-text-primary)] text-base">{step.label}</div>

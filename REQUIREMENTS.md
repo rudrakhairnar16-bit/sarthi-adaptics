@@ -1,17 +1,17 @@
-# Saathi — Elderly Medication Companion
+# Sarthi — Elderly Medication Companion
 ## Complete Requirements & Specification Document
 
 ---
 
 ## 1. EXECUTIVE SUMMARY
 
-**Product Name:** Saathi (Hindi for "companion")  
-**Tagline:** Not an alarm. A companion.  
-**Hackathon:** Catalyst Solo AI Hackathon  
-**Repository:** https://github.com/rudrakhairnar16-bit/saathi  
-**Production:** https://1-xi-swart.vercel.app  
+**Product Name:** Sarthi (Hindi for "companion")  
+**Tagline:** "From Missed Dose to Resolved Barrier"  
+**Hackathon:** Adaptics Open Innovation Hackathon  
+**Repository:** https://github.com/rudrakhairnar16-bit/sarthi-adaptics  
+**Production:** https://saathi-adaptics-full.vercel.app  
 
-**One-Liner:** Reminders solve forgetting. Saathi solves all the reasons elders miss medicines.
+**One-Liner:** Not an alarm. A companion that solves all the reasons elders miss medicines.
 
 ---
 
@@ -63,7 +63,7 @@ Elders miss medicines for **7 distinct reasons** — not just forgetting:
 ## 4. CORE FEATURES (THE "THREE PILLARS")
 
 ### 4.1 Kyun Chhoda? — Why Skipped? (Barrier Engine)
-**Flow:** Elder taps "Skipped" → Selects reason (Voice / Text / 7 Tap Cards) → Saathi classifies → Takes specific action
+**Flow:** Elder taps "Skipped" → Selects reason (Voice / Text / 7 Tap Cards) → Sarthi classifies → Takes specific action
 
 | Reason | Elder Response (Hindi/EN) | Caregiver Alert | Doctor Note |
 |--------|---------------------------|-----------------|-------------|
@@ -298,7 +298,7 @@ Home (/elder)
 ### 10.1 Environments
 | Env | URL | Database |
 |-----|-----|----------|
-| Production | https://1-xi-swart.vercel.app | Supabase (PostgreSQL) |
+| Production | https://saathi-adaptics-full.vercel.app | Supabase (PostgreSQL) |
 | Preview | Vercel preview deployments | Supabase (same) |
 | Local Dev | `npm run dev` (localhost:3000) | In-memory |
 
@@ -327,22 +327,22 @@ GOOGLE_TRANSLATE_API_KEY=xxx
 
 ### Required Deliverables
 - [ ] **Demo Video** (90 seconds) — 4 flows recorded
-- [ ] **Repository** — https://github.com/rudrakhairnar16-bit/saathi
-- [ ] **Live Demo** — https://1-xi-swart.vercel.app
+- [ ] **Repository** — https://github.com/rudrakhairnar16-bit/sarthi-adaptics
+- [ ] **Live Demo** — https://saathi-adaptics-full.vercel.app
 - [ ] **README** — Architecture, setup, features
 - [ ] **License** — MIT
 
 ### Demo Video Script (90s)
 | Time | Scene |
 |------|-------|
-| 0-10s | "Saathi — medication companion for elders" |
+| 0-10s | "Sarthi — medication companion for elders" |
 | 10-30s | Elder flow: Home → Medicines → Skipped → Voice "bhool gayi" → Hindi response "सुबह की चाय के साथ लें" |
 | 30-50s | Caregiver Dashboard: 87% adherence, barrier breakdown, red alert, one-tap call |
 | 50-70s | Doctor Note: Paste text → 5 lines + draft meds + "⚠️ Overlap: Both affect kidneys" |
 | 70-90s | Fasting: Navratri → Per-medicine guidance with ask_doctor flags |
 
 ### Judging Criteria Alignment
-| Criterion | How Saathi Scores |
+| Criterion | How Sarthi Scores |
 |-----------|-------------------|
 | **AI Innovation** | Barrier classification + doctor parsing + fasting rules — all with deterministic fallbacks |
 | **Accessibility** | AAA contrast, 3 text sizes, voice I/O, Hindi-first, 64px targets — built-in, not bolted-on |
@@ -396,5 +396,5 @@ Chest pain, difficulty breathing, fainting, severe allergic reaction, uncontroll
 ---
 
 **Document Version:** 1.0  
-**Last Updated:** 2026-11-15  
+**Last Updated:** 2026-12-17  
 **Status:** Production-ready for hackathon submission

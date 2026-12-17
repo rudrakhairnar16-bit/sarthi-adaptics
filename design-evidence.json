@@ -1,0 +1,32 @@
+{
+  "contract": "Sarthi Adaptics cinematic landing page — scroll-driven storytelling for Adaptics Open Innovation Hackathon. Purpose: communicate the problem (7 medication barriers), solution (3 pillars: barrier identification, memory bridge, fasting planner), and accessibility commitments. Audience: hackathon judges, elders, caregivers. Tone: calm, editorial, cinematic. Constraints: Next.js 16 App Router, React 19, Tailwind v4, WCAG AAA, 20px base text, 64px touch targets, Hindi/English bilingual, Framer Motion scroll animations, reduced-motion respect.",
+  "targetViewports": ["375x812", "1440x900"],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Skip-to-content link, WCAG AAA contrast via CSS design tokens, 20px base text, 64px BigButton touch targets, ARIA labels on all sections, semantic HTML, language toggle (EN/HI), reduced-motion media query respected, focus-visible rings, no horizontal scroll on mobile."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Grid columns adapt (1 col mobile, 2 col tablet, 3 col desktop), hero splits to row on lg+, problem cards stack on mobile, loop visualization connects lines on lg only, CTA buttons stack on mobile, container max-width constraints stable across breakpoints."
+  },
+  "contentStates": {
+    "loading": { "status": "not-applicable", "reason": "Static landing page with no data fetching; all content server-rendered." },
+    "empty": { "status": "not-applicable", "reason": "No data-dependent lists; all barrier cards, pillars, and accessibility items are statically authored." },
+    "error": { "status": "not-applicable", "reason": "No API-dependent UI; no error boundaries or error states required." },
+    "partial": { "status": "not-applicable", "reason": "No partial data states; all content is present on initial render." },
+    "success": { "status": "pass", "evidence": "All sections render with correct copy, motion variants trigger on viewport entry, language toggle switches EN/HI copy, all CTAs link to valid routes." },
+    "permission": { "status": "not-applicable", "reason": "Public landing page; no authentication or authorization boundaries." }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "375x812",
+      "artifact": "design-screenshot-375x812.png",
+      "observation": "Mobile viewport renders hero with stacked CTAs, problem cards stack vertically, loop steps stack vertically with no connecting lines, accessibility categories stack, footer links stack. Touch targets remain 64px+, text remains 20px+, no horizontal scroll."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-screenshot-1440x900.png",
+      "observation": "Desktop viewport renders hero as two-column split (text left, product preview right), problem cards in 2x2 grid, solution pillars in 3-col grid, loop visualization with connecting lines between steps, accessibility categories in 2-col grid. Hero typography scales appropriately at xl:text-5xl. All interactive elements have hover states."
+    }
+  ]
+}
