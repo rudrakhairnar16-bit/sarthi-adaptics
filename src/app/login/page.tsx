@@ -29,7 +29,10 @@ export default function Login() {
 
   const [loading, setLoading] = useState(false);
 
-  async function login(formData: FormData) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
     const userId = formData.get('userId');
     const roleVal = formData.get('role');
 
@@ -39,13 +42,16 @@ export default function Login() {
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId, role: roleVal }),
       });
+
+      const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
         window.location.href = redirectToFor(roleVal as string | null);
       } else {
-        setError('Invalid login. Try elder1 or caregiver1.');
+        setError(data.message || 'Invalid login. Try elder1 or caregiver1.');
       }
     } catch {
       setError('Login failed. Please try again.');
@@ -71,7 +77,7 @@ export default function Login() {
         </div>
       )}
 
-      <form action={login} className="w-full space-y-4">
+      <form onSubmit={handleSubmit} className="w-full space-y-4">
         <div className="flex flex-col items-start gap-2 text-left">
           <label className="font-medium text-[var(--color-text-primary)]">
             User ID
