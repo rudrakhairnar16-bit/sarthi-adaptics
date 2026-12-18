@@ -13,7 +13,7 @@ import { useSearchParams } from 'next/navigation';
 
 export default function Login() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Signing in…</div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center p-6">Loading…</div>}>
       <LoginContent />
     </Suspense>
   );
@@ -33,19 +33,30 @@ function LoginContent() {
     return '/';
   }
 
+  const [loading, setLoading] = useState(false);
+
   async function login(formData: FormData) {
     const userId = formData.get('userId');
     const roleVal = formData.get('role');
 
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ userId, role: roleVal }),
-    });
+    setLoading(true);
+    setError(null);
 
-    if (res.ok) {
-      window.location.href = redirectToFor(roleVal as string | null);
-    } else {
-      setError('Invalid login. Try elder1 or caregiver1.');
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ userId, role: roleVal }),
+      });
+
+      if (res.ok) {
+        window.location.href = redirectToFor(roleVal as string | null);
+      } else {
+        setError('Invalid login. Try elder1 or caregiver1.');
+      }
+    } catch {
+      setError('Login failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -91,7 +102,7 @@ function LoginContent() {
           </select>
         </div>
 
-        <BigButton size="xl" variant="primary" fullWidth type="submit">
+        <BigButton size="xl" variant="primary" fullWidth type="submit" loading={loading}>
           Sign In
         </BigButton>
       </form>
