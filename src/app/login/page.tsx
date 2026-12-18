@@ -6,24 +6,18 @@
 
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { BigButton } from '@/components/ui';
-import { useSearchParams } from 'next/navigation';
 
-export default function Login() {
-  return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center p-6">Loading…</div>}>
-      <LoginContent />
-    </Suspense>
-  );
+function getRedirectFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get('redirect');
 }
 
-function LoginContent() {
+export default function Login() {
   const [error, setError] = useState<string | null>(null);
-  const searchParams = useSearchParams();
-
-  const redirect = searchParams.get('redirect');
+  const redirect = getRedirectFromUrl();
   const defaultRole = redirect === '/caregiver' ? 'caregiver' : 'elder';
 
   function redirectToFor(selectedRole: string | null) {
@@ -59,6 +53,8 @@ function LoginContent() {
       setLoading(false);
     }
   }
+
+  const registerRedirect = redirect ? `?redirect=${encodeURIComponent(redirect)}` : '';
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 text-center max-w-md mx-auto">
@@ -120,7 +116,7 @@ function LoginContent() {
       <div className="mt-6 text-[var(--color-text-muted)] text-sm">
         Don&apos;t have an account? &nbsp;
         <a
-          href={`/register?redirect=${encodeURIComponent(searchParams.get('redirect') || '/')}`}
+          href={`/register${registerRedirect}`}
           className="text-[var(--color-brand-primary)] font-medium underline underline-offset-4 hover:opacity-80"
         >
           Register
